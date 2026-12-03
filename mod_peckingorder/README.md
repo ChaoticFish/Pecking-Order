@@ -106,6 +106,7 @@ Missing `parent` or `deputy_of` (the card goes to the top), reporting loops (bro
 - **Chart file / File path:** the CSV or JSON file.
 - **Data tools:** templates, Studio, check and preview.
 - **Unit descriptions on cards.**
+- **Direct reports count in details:** the *Direct reports* line in the details panel. On by default.
 - **Show data problems to managers.**
 
 **Look**
@@ -246,7 +247,17 @@ All chart text (details labels, Open role, Copy link, search counts, the Export 
 
 The source lives outside the package: `src/` holds the renderer, Studio and the AI prompt, and `build.py` builds Studio and this zip.
 
-## Known limits (1.0.2)
+## Hiding a line in the details panel
+
+Every line in the details panel has its own class on both its label (`dt`) and value (`dd`): `pko-r-status`, `pko-r-department`, `pko-r-office`, `pko-r-location`, `pko-r-starts`, `pko-r-started`, `pko-r-email`, `pko-r-phone`, `pko-r-reportsto`, `pko-r-deputyto`, `pko-r-partof`, `pko-r-alsoreportsto`, `pko-r-deputies`, `pko-r-members`, `pko-r-teams`, `pko-r-directreports` and `pko-r-link`. To hide one, add it to your template's CSS:
+
+```css
+.pko-dlg .pko-r-office{display:none}
+```
+
+To hide a field everywhere, not just in the panel, use the Privacy tab instead: hidden fields are never sent to the browser.
+
+## Known limits (1.0.3)
 
 - Reports under staff or assistant cards are only drawn when you focus on that person (Studio's Go to picker still reaches them). Staff cards beside a staff card (an Executive Staff box to the right of a Chief of Staff) are drawn.
 - A team can't sit inside another team, and only one level of people shows inside a card: someone whose `deputy_of` is a deputy (not a team) isn't drawn inside the card.

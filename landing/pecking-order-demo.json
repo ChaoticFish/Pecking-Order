@@ -9,7 +9,8 @@
   "location": "The Shallows",
   "email": "bigfish@example.com",
   "description": "Every org chart has a pecking order. Ours has fish.",
-  "width": "420"
+  "width": "420",
+  "columns": "2"
  },
  {
   "id": "hammer",
@@ -33,6 +34,35 @@
   "start_date": "2026-10-28"
  },
  {
+  "id": "bubbles",
+  "parent": "bigfish",
+  "deputy_of": "bigfish",
+  "placement": "team",
+  "name": "Bubble Desk",
+  "email": "bubbles@example.com",
+  "department": "Executive",
+  "location": "The Shallows",
+  "description": "Questions, passes and lost snorkels."
+ },
+ {
+  "id": "goby1",
+  "parent": "bubbles",
+  "deputy_of": "bubbles",
+  "name": "Goby Gail",
+  "title": "Support Specialist",
+  "department": "Executive",
+  "location": "The Shallows"
+ },
+ {
+  "id": "goby2",
+  "parent": "bubbles",
+  "deputy_of": "bubbles",
+  "name": "Goby Glen",
+  "title": "Support Specialist",
+  "department": "Executive",
+  "location": "Remote"
+ },
+ {
   "id": "remora",
   "parent": "bigfish",
   "placement": "side-left",
@@ -41,6 +71,71 @@
   "roles": "Scheduling",
   "department": "Executive",
   "location": "The Shallows"
+ },
+ {
+  "id": "shoal",
+  "parent": "remora",
+  "placement": "side-left",
+  "unit": "The Shoal",
+  "description": "Executive staff. They swim together.",
+  "columns": "1",
+  "group_titles": "yes",
+  "department": "Executive"
+ },
+ {
+  "id": "grouper1",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Grouper Gus",
+  "title": "Reef Ranger",
+  "department": "Executive",
+  "location": "The Shallows"
+ },
+ {
+  "id": "grouper2",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Grouper Greta",
+  "title": "Reef Ranger",
+  "department": "Executive",
+  "location": "The Deep"
+ },
+ {
+  "id": "wrasse1",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Wrasse Wanda",
+  "title": "Tide Watcher",
+  "department": "Executive",
+  "location": "The Shallows"
+ },
+ {
+  "id": "wrasse2",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Wrasse Walt",
+  "title": "Tide Watcher",
+  "department": "Executive",
+  "location": "Remote"
+ },
+ {
+  "id": "angel",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Angel Fish Angie",
+  "title": "Protocol",
+  "department": "Executive",
+  "location": "The Shallows"
+ },
+ {
+  "id": "lion",
+  "parent": "shoal",
+  "deputy_of": "shoal",
+  "name": "Lionfish Leo",
+  "title": "Current Affairs",
+  "roles": "Policy",
+  "department": "Executive",
+  "location": "The Deep"
  },
  {
   "id": "clown",
@@ -81,7 +176,8 @@
   "roles": "Eight arms",
   "department": "Engineering",
   "location": "The Deep",
-  "description": "Builds the reef. All eight arms on keyboards."
+  "description": "Builds the reef. All eight arms on keyboards.",
+  "stack": "yes"
  },
  {
   "id": "squid",
@@ -119,6 +215,15 @@
   "roles": "Power",
   "department": "Engineering",
   "location": "The Deep"
+ },
+ {
+  "id": "guppy",
+  "parent": "eng",
+  "name": "Grace Guppy",
+  "title": "Developer",
+  "roles": "Backend",
+  "department": "Engineering",
+  "location": "Remote"
  },
  {
   "id": "ops",
@@ -188,7 +293,7 @@
   "title": "Volunteer Coordinator",
   "department": "Reef Care",
   "location": "Remote",
-  "start_date": "2026-11-20"
+  "start_date": "2027-01-04"
  },
  {
   "id": "snacks",

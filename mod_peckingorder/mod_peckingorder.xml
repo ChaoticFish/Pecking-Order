@@ -2,12 +2,12 @@
 <extension type="module" client="site" method="upgrade">
     <name>mod_peckingorder</name>
     <author>Chaotic Fish Design</author>
-    <creationDate>2026-11-23</creationDate>
+    <creationDate>2026-12-02</creationDate>
     <copyright>(C) 2026 Chaotic Fish Design</copyright>
     <license>GNU General Public License version 2 or later</license>
     <authorEmail>weirdideas@chaoticfishdesign.com</authorEmail>
     <authorUrl>https://chaoticfishdesign.com</authorUrl>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
     <description>MOD_PECKINGORDER_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>
     <namespace path="src">ChaoticFishDesign\Module\PeckingOrder</namespace>
@@ -42,6 +42,11 @@
                 <field name="datatools" type="Datatools" label="MOD_PECKINGORDER_TOOLS" hiddenLabel="true" />
                 <field name="unit_desc" type="radio" layout="joomla.form.field.radio.switcher" default="1"
                     label="MOD_PECKINGORDER_UNIT_DESC" description="MOD_PECKINGORDER_UNIT_DESC_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="direct_count" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+                    label="MOD_PECKINGORDER_DIRECT_COUNT" description="MOD_PECKINGORDER_DIRECT_COUNT_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-12-02)
+
+- New: **Direct reports count in details** (Module tab, on by default) turns off the *Direct reports* line in the details panel. Studio's Look tab has the same setting.
+- New: every line in the details panel has its own class (`pko-r-email`, `pko-r-location`, `pko-r-directreports`…), so any line can be hidden with one line of CSS. See *Hiding a line in the details panel* in the README.
+- Changed: open-role cards are solid (the card color under the dashed border and the Sparkle shimmer), so lines no longer show through them, most visibly on a Shared stem or Beside open role.
+- Fixed: in exports (SVG, PNG, PDF), the Shared stem line was drawn over the deputy cards on it; it now passes under them, as on screen.
+
 ## 1.0.2 (2026-11-23)
 
 Teams and more control over how a card is laid out, from building a real chart.

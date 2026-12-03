@@ -1,4 +1,4 @@
-# Pecking Order 1.0.2: test checklist
+# Pecking Order 1.0.3: test checklist
 
 The full pass: every section below, newest first, on Joomla 5 and 6. The Kitchen Sink chart (`testkit/pecking-order-kitchen-sink.json` in the source zip) covers most of it on one page.
 
@@ -61,6 +61,13 @@ The full pass: every section below, newest first, on Joomla 5 and 6. The Kitchen
 - [ ] Stack rows wider than = 3 with a boss of 5+ reports: they stack two per row down the trunk; set 0: one wide row again
 - [ ] Mobile layout = Keep the chart: on a phone, drag moves and pinch zooms; = Indented list: switches at the chosen breakpoint
 - [ ] Keyboard: Tab into the chart, then arrows move (↑ boss, ↓ first report, ← → neighbors, Home top); folded branches open; the chart pans to keep focus in view; Enter opens details
+
+## 1.0.3
+- [ ] Module tab → Direct reports count in details = No: Big Fish's details have no *Direct reports* line; everything else is still there. Yes (and modules saved before 1.0.3) shows it
+- [ ] Each details line has a `pko-r-…` class on its `dt` and `dd`; `.pko-dlg .pko-r-office{display:none}` in the template hides Office only
+- [ ] Open roles (Kelp Chip Taster; Operations' Deputy Lead with Deputies = Shared stem or Beside) are solid: no line shows through, the Sparkle shimmer still runs, Sad mode is plain
+- [ ] Export SVG/PNG/PDF: open roles are solid there too
+- [ ] Studio Look tab: *Show the Direct reports count in details* appears in the settings to copy
 
 ## 1.0.2
 Use `testkit/pecking-order-teams.json` (the source zip): Director with deputies and a Support team, a Chief of Staff with an Executive Staff box beside them, and an Operations Lead whose four groups stack 2 × 2.

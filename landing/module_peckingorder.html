@@ -1,42 +1,5 @@
-<!--
-  Pecking Order landing page (Chaotic Fish Design).
-  Paste into the article's HTML (code) view.
-  Needs cf-page.css (the shared page kit), the site-wide .button classes,
-  and Pecking Order 1.0.2 installed.
-
-  Upload to /files/demos/peckingorder/:
-    pecking-order-demo.json      the Reef chart both demos read
-    pecking-order-studio.html    so "Open Studio" works in the browser
-
-  Module 145 (Pecking Order, position none, assigned to this page's menu item, Module Style none):
-    Data:     Data source File path, files/demos/peckingorder/pecking-order-demo.json
-    Privacy:  all four types Public (the Reef isn't real, and the Location filter needs Place)
-    Look:     defaults; Chart height 640px
-    Controls: everything on
-    Export:   Export button for Public; Title on exports "The Reef"; File name the-reef
-  Module 146: a copy of 145 with
-    Look:     Chart direction Left to right; Deputies Shared stem; Chart height 720px; Color key:
-                #7b4fd6 = Engineering
-                #2b8a3e = Operations
-                #e8590c = Reef Care
-                #fcc419 = Snack Logistics
-                #1971c2 = Security
-                #05b5c3 = Leadership
-
-  FLAG: 15-module-pecking-order in the download links is my guess at the jDownloads slug
-        (ID 15 is yours). Copy the real link from jDownloads if the title differs.
-  FLAG: /tools/shrinkray and /tools/chaos-loupe are guesses at those landing pages' addresses.
-  NOTE: Mahi Mahi and Nemo get a New tag until about February 2027, and Starfish Stella
-        shows Starting soon until 20 November 2026. After that they're plain cards; nothing breaks.
-  FLAG: hero icon expected at /images/tools/icons/peckingorder.svg (decorative, alt="": the heading names it).
-        Change the path if the logo lives elsewhere.
-  Training manual is jDownloads item 21 (7-training/21-training-pecking-order-building-a-chart).
-  FLAG: its card shows a PDF badge, like the SquidForm manuals. Change the badge text to DOCX
-        if you upload the Word file instead.
--->
 <div class="cf-page">
 
-  <!-- Hero -->
   <section class="cf-hero text-center">
     <div class="container">
       <img class="mb-3" src="/images/tools/icons/peckingorder.svg" width="96" height="96" alt="">
@@ -53,7 +16,6 @@
     </div>
   </section>
 
-  <!-- The pitch -->
   <section class="cf-section">
     <div class="container">
       <div class="row g-4 g-lg-5 align-items-center">
@@ -69,7 +31,6 @@
     </div>
   </section>
 
-  <!-- Live demos -->
   <section class="cf-section cf-section--tint" id="pond" data-wayfin-separator="Live demos">
     <div class="container">
       <div class="text-center mb-5">
@@ -78,13 +39,12 @@
         <p class="cf-copy mt-3">Both charts below are the real module reading the same file. Meet the Reef: a small organization of fish with a Big Fish on top, a Kelp Chip Taster position open, and a security team that is friendly, mostly.</p>
       </div>
 
-      <!-- 1. Top to bottom -->
       <div class="mb-5" data-wayfin-heed="The classic" data-wayfin-ignore>
         <div class="row g-4 align-items-start mb-4">
           <div class="col-lg-5">
             <p class="cf-label">The classic</p>
             <h3 class="cf-h3">Top to bottom, deputies inside</h3>
-            <p class="cf-small mb-0">The Big Fish's office card holds two deputies. Their chief of staff and head of comms sit to the sides, and their assistant and advisor sit on the line below. Every team has a lead, a deputy and reports. Click anyone for their details.</p>
+            <p class="cf-small mb-0">The Big Fish's office card holds two deputies side by side and the Bubble Desk, a team with its own email. Their chief of staff and head of comms sit to the sides, with The Shoal, the executive staff, beside the chief of staff in one column. Their assistant and advisor sit on the line below, and Engineering's four reports stack two by two. Click anyone for their details.</p>
           </div>
           <div class="col-lg-7">
             <div class="bg-white border rounded-3 p-4">
@@ -92,6 +52,7 @@
               <ol class="mb-0">
                 <li>Type <strong>chief</strong> in the search box, then press <strong>Enter</strong> to swim between matches.</li>
                 <li>Click <strong>Octavia Pus</strong>, then <strong>Focus on this branch</strong>. The trail at the top takes you back.</li>
+                <li>Click the <strong>Bubble Desk</strong> heading in the Big Fish's card to see the team's details.</li>
                 <li>Fold a team with <strong>−</strong>, open it again with <strong>+</strong>.</li>
                 <li>Pick <strong>Remote</strong> under All locations, or press <strong>Open roles</strong>.</li>
                 <li><strong>Export</strong> it as a PDF, or press <strong>😐 Sad mode</strong> if sparkles aren't your thing.</li>
@@ -102,13 +63,12 @@
         {loadmoduleid 145}
       </div>
 
-      <!-- 2. Left to right -->
       <div class="mb-5" data-wayfin-heed="Sideways" data-wayfin-ignore>
         <div class="row g-4 align-items-start mb-4">
           <div class="col-lg-5">
             <p class="cf-label">Sideways</p>
             <h3 class="cf-h3">Left to right, deputies on the stem</h3>
-            <p class="cf-small mb-0">The same file with three settings changed: the chart grows to the right, deputies get their own cards on the line under their lead, and a color key names the team colors. Long teams run down the page instead of across it.</p>
+            <p class="cf-small mb-0">The same file with three settings changed: the chart grows to the right, deputies (and the Bubble Desk) get their own cards on the line under their lead, and a color key names the team colors. Long teams run down the page instead of across it.</p>
           </div>
           <div class="col-lg-7">
             <div class="bg-white border rounded-3 p-4">
@@ -129,7 +89,6 @@
     </div>
   </section>
 
-  <!-- Studio -->
   <section class="cf-section">
     <div class="container">
       <div class="row g-4 g-lg-5 align-items-center">
@@ -153,7 +112,6 @@
     </div>
   </section>
 
-  <!-- Features -->
   <section class="cf-section cf-section--tint" data-wayfin-separator="What's in the box">
     <div class="container">
       <div class="text-center mb-5">
@@ -221,7 +179,6 @@
     </div>
   </section>
 
-  <!-- Two moods -->
   <section class="cf-section">
     <div class="container">
       <div class="text-center mb-5">
@@ -241,7 +198,6 @@
     </div>
   </section>
 
-  <!-- Under the hood -->
   <section class="cf-section cf-section--ink">
     <div class="container">
       <div class="row g-4 g-lg-5">
@@ -265,7 +221,6 @@
     </div>
   </section>
 
-  <!-- Training manual -->
   <section class="cf-section">
     <div class="container">
       <div class="text-center mb-5">
@@ -287,7 +242,6 @@
     </div>
   </section>
 
-  <!-- Closing CTA -->
   <section class="cf-cta">
     <div class="container">
       <h2 class="cf-h2" data-wayfin-label="Get Pecking Order">Ready to <span class="cf-brush">peck?<svg class="cf-squiggle" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2,10 Q30,2 55,10 T105,10 T155,10 T195,10" fill="none" stroke-width="4" stroke-linecap="round"/></svg></span></h2>
@@ -301,19 +255,27 @@
     </div>
   </section>
 
-  <!-- Changelog -->
   <section class="cf-section">
     <div class="container">
       <p class="cf-eyebrow">Pecking Order</p>
       <h2 class="cf-h2 mb-4">Changelog.</h2>
 
-      <!-- Current release -->
       <article class="cf-log cf-log--current">
         <header class="cf-log-head">
-          <h3 class="cf-h3">1.0.2</h3>
-          <span class="cf-label">Stable · November 2026</span>
+          <h3 class="cf-h3">1.0.3</h3>
+          <span class="cf-label">Stable · December 2026</span>
         </header>
-        <p>Teams, and more say in how a card is laid out, from building a real chart.</p>
+        <ul>
+          <li><strong>Direct reports, your call:</strong> a switch turns off the Direct reports line in the details panel.</li>
+          <li><strong>Every details line has its own class,</strong> so you can hide any of them with one line of CSS.</li>
+          <li><strong>Solid open roles:</strong> lines no longer show through Help wanted cards, on screen or in exports.</li>
+        </ul>
+      </article>
+
+      <h3 class="cf-h3 mt-5 mb-3">Earlier releases</h3>
+
+      <details class="cf-log">
+        <summary class="cf-log-head"><span class="cf-h3">1.0.2</span><span class="cf-label">Teams</span></summary>
         <ul>
           <li><strong>Teams inside a card:</strong> a Support team under the deputies, with its own heading and a clickable email.</li>
           <li><strong>People per row:</strong> one column, pairs, or up to six side by side inside any card.</li>
@@ -322,9 +284,7 @@
           <li>A box that's just a heading (Executive Staff) no longer shows an empty person, and a staff box beside a staff box lost its stray lines.</li>
           <li>Studio gets <strong>+ Team</strong>, <strong>+ Member</strong> and an <em>Inside the card</em> section; the AI prompt knows about teams.</li>
         </ul>
-      </article>
-
-      <h3 class="cf-h3 mt-5 mb-3">Earlier releases</h3>
+      </details>
 
       <details class="cf-log">
         <summary class="cf-log-head"><span class="cf-h3">1.0.1</span><span class="cf-label">Automatic updates</span></summary>

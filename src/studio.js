@@ -351,7 +351,7 @@
   });
 
   /* ---------- look ---------- */
-  const LOOK_DEF = { startDepth: 0, wrapAt: 6, lines: 'solid', lineColor: '#8a99a3', cardw: 250, gap: 28, accent: '#05b5c3', cardBg: '', cardColor: '', bg: 'default', bgColor: '#f4f7f8', dotted: 'hover', mode: 'sparkle', unitDesc: true, dir: 'down', deputyStyle: 'inside', legend: '', filters: true, newDays: 90, fxSchool: true, fxSwim: true, fxPing: true, fxTrail: true, fxReel: true, fxDepth: true, fxRooster: true, fxKonami: true, fxTags: true, expTitle: '', expDate: true, expName: 'org-chart', page: 'letter', orient: 'auto' };
+  const LOOK_DEF = { startDepth: 0, wrapAt: 6, lines: 'solid', lineColor: '#8a99a3', cardw: 250, gap: 28, accent: '#05b5c3', cardBg: '', cardColor: '', bg: 'default', bgColor: '#f4f7f8', dotted: 'hover', mode: 'sparkle', unitDesc: true, directCount: true, dir: 'down', deputyStyle: 'inside', legend: '', filters: true, newDays: 90, fxSchool: true, fxSwim: true, fxPing: true, fxTrail: true, fxReel: true, fxDepth: true, fxRooster: true, fxKonami: true, fxTags: true, expTitle: '', expDate: true, expName: 'org-chart', page: 'letter', orient: 'auto' };
   let look = Object.assign({}, LOOK_DEF, store.get('pko-studio:look') || {});
   const FXL = { school: 'School formation intro', swim: 'Fish on search jumps', ping: 'Sonar ping', trail: 'Bubble trail', reel: 'Reel in / cast out', depth: 'Depth shading', rooster: 'Rooster', konami: 'Konami fish', tags: 'Tag shine and bob' };
   const FXK = PO.FX.map(k => ['fx' + k[0].toUpperCase() + k.slice(1), k]);
@@ -366,7 +366,7 @@
     chart.set('dir', look.dir); chart.set('deputyStyle', look.deputyStyle); chart.set('legend', look.legend); chart.set('filters', look.filters); chart.set('newDays', look.newDays);
     chart.set('fxOff', FXK.filter(([lk]) => !look[lk]).map(([, k]) => k));
     $('#pks-look-wrapAt').disabled = look.dir === 'right';
-    chart.set('unitDesc', look.unitDesc); chart.set('dotted', look.dotted); chart.set('cardBg', look.cardBg); chart.set('cardColor', look.cardColor);
+    chart.set('unitDesc', look.unitDesc); chart.set('directCount', look.directCount); chart.set('dotted', look.dotted); chart.set('cardBg', look.cardBg); chart.set('cardColor', look.cardColor);
     const hexOf = (v, d) => { const c = PO.rgbOf(v); return c ? '#' + c.map(x => x.toString(16).padStart(2, '0')).join('') : d; };
     $('#pks-look-cardBgPick').value = hexOf(look.cardBg, '#ffffff');
     $('#pks-look-cardColorPick').value = hexOf(look.cardColor, '#1b1f23');
@@ -374,7 +374,7 @@
     $('#pks-look-contrast').textContent = !look.cardBg ? 'Default card colors.' : !lk ? 'Not a color the chart can read.' : (look.cardColor && lk.auto ? `Your text color is only ${lk.wantedRatio}:1 here, so cards use ${lk.ink} (${lk.ratio}:1).` : `Text contrast ${lk.ratio}:1, ${lk.ratio >= PO.AAA ? 'passes AA and AAA' : 'passes AA'}.`);
     showContrast();
     ['startDepth', 'wrapAt', 'lines', 'lineColor', 'cardw', 'gap', 'accent', 'cardBg', 'cardColor', 'bg', 'bgColor', 'dotted', 'mode'].forEach(k => { const i = $('#pks-look-' + k); if (i && document.activeElement !== i) i.value = look[k]; });
-    $('#pks-look-unitDesc').checked = look.unitDesc; $('#pks-look-expDate').checked = look.expDate; $('#pks-look-filters').checked = look.filters;
+    $('#pks-look-unitDesc').checked = look.unitDesc; $('#pks-look-directCount').checked = look.directCount; $('#pks-look-expDate').checked = look.expDate; $('#pks-look-filters').checked = look.filters;
     FXK.forEach(([lk]) => { $('#pks-look-' + lk).checked = look[lk]; });
     ['expTitle', 'expName', 'page', 'orient', 'dir', 'deputyStyle', 'legend', 'newDays'].forEach(k => { const i = $('#pks-look-' + k); if (document.activeElement !== i) i.value = look[k]; });
     Object.assign(exp.o, { title: look.expTitle, date: look.expDate, name: look.expName || 'org-chart', page: look.page, orient: look.orient });
@@ -396,6 +396,7 @@
       `Dotted-line managers .. ${{ hover: 'On hover', always: 'Always', off: 'Off (details panel only)' }[look.dotted]}`,
       `Start in .............. ${look.mode === 'sad' ? 'Sad mode' : 'Sparkle'}`,
       `Unit descriptions on cards ... ${yes(look.unitDesc)}`,
+      `Direct reports count in details ... ${yes(look.directCount)}`,
       `Chart direction ....... ${look.dir === 'right' ? 'Left to right' : 'Top to bottom'}`,
       `Deputies .............. ${{ inside: 'Inside the leader\'s card', beside: 'Beside the leader', stem: 'Shared stem (under the leader)' }[look.deputyStyle]}`,
       `Color key ............. ${look.legend.trim() ? '\n  ' + look.legend.trim().split(/\r?\n/).join('\n  ') : '(empty)'}`,

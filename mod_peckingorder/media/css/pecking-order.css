@@ -152,7 +152,7 @@
 .pko.is-ltr:not(.is-list) .pko-dbar{border-left:calc(var(--pko-lw)*2 + 1px) double var(--pko-line);border-top:0;bottom:25%;left:calc(50% + var(--pko-gap)/2 - var(--pko-lw));right:auto;top:25%}
 .pko-card{background:var(--pko-card);border:1px solid var(--bs-border-color,#d5dde2);border-radius:12px;border-top:4px solid var(--pko-accent);box-shadow:0 2px 10px rgba(16,40,56,.08);color:var(--pko-ink);display:flex;flex-direction:column;gap:.45rem;padding:.7rem .75rem;position:relative;transition:box-shadow .2s,opacity .2s,transform .2s;width:var(--pko-cardw)}
 .pko-card.has-deps{min-width:var(--pko-cardw);width:max-content}
-.pko-card.is-vacant{background:transparent;border-style:dashed}
+.pko-card.is-vacant{background:var(--pko-card);border-style:dashed}
 .pko.is-searching .pko-card:not(.is-hit){opacity:.35}
 .pko-card.is-hit{box-shadow:0 0 0 4px #fcd602,0 0 26px 6px color-mix(in srgb,#fcd602 55%,transparent);z-index:2}
 .pko .pko-person.is-hit{background:color-mix(in srgb,#fcd602 35%,transparent)}
@@ -223,7 +223,7 @@
 .pko.is-ready .pko-nojs,.pko:not(.is-ready) .pko-bar,.pko:not(.is-ready) .pko-view,.pko:not(.is-ready) .pko-help{display:none}
 /* Sparkle */
 .pko.is-sparkle .pko-card:hover{box-shadow:0 8px 24px rgba(16,40,56,.16);transform:translateY(-3px)}
-.pko.is-sparkle .pko-card.is-vacant{animation:pko-shim 2.6s linear infinite;background:linear-gradient(110deg,transparent 35%,color-mix(in srgb,#fcd602 25%,transparent) 50%,transparent 65%) 0 0/250% 100%}
+.pko.is-sparkle .pko-card.is-vacant{animation:pko-shim 2.6s linear infinite;background:linear-gradient(110deg,transparent 35%,color-mix(in srgb,#fcd602 25%,transparent) 50%,transparent 65%) 0 0/250% 100%,var(--pko-card)}
 .pko.is-quiet .pko-card{animation:none!important}
 /* Sad */
 .pko.is-sad{--pko-base:#9c9483;--pko-line:#b9b2a4;--pko-soft:#f3efe6}

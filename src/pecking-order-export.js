@@ -128,11 +128,18 @@
         }
         if (e !== tree) paint(b, cs, op);
         pseudo(e, '::before', op);
+        // Children with a positive z-index (stem and Beside deputy cards) are painted after this element's ::after,
+        // as the browser does, so a connector drawn by ::after passes under them rather than over them.
+        const raised = [];
         for (const k of e.childNodes) {
           if (k.nodeType === 3) { if (k.data.trim()) text(k, cs, op); }
-          else if (k.nodeType === 1 && !(k instanceof SVGElement)) walk(k, op);
+          else if (k.nodeType === 1 && !(k instanceof SVGElement)) {
+            const kc = getComputedStyle(k);
+            if (kc.position !== 'static' && parseInt(kc.zIndex, 10) > 0) raised.push(k); else walk(k, op);
+          }
         }
         pseudo(e, '::after', op);
+        raised.forEach(k => walk(k, op));
       }
 
       walk(tree, 1);

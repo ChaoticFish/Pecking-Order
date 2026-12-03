@@ -920,26 +920,27 @@
       const roles = split(n.roles); if (roles.length) body.push(chips(roles, 'div'));
       if (n.description) body.push(el('p', null, n.description));
       const dl = el('dl', 'pko-dl');
-      const row = (k, v) => { if (!v || (Array.isArray(v) && !v.length)) return; dl.append(el('dt', null, k)); const dd = el('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(...[].concat(v)); dl.append(dd); };
+      // Each row's dt and dd carry pko-r-<key> (pko-r-email, pko-r-directreports…), so a site can hide any row with CSS.
+      const row = (k, v, key) => { if (!v || (Array.isArray(v) && !v.length)) return; const c = key ? 'pko-r-' + key : null; dl.append(el('dt', c, k)); const dd = el('dd', c); if (typeof v === 'string') dd.textContent = v; else dd.append(...[].concat(v)); dl.append(dd); };
       const a = (href, text) => { const l = el('a', null, text); l.href = href; return l; };
-      if (truthy(n.vacant) && !safeLink(n.link)) row(W('status'), W('openRole'));
-      row(W('department'), n.department); row(W('office'), n.office); row(W('location'), n.location);
-      const sd = dateOf(n.start_date); if (sd && isSoon(n)) row(W('starts'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
-      else if (sd) row(W('started'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + (isNew(n) ? ' · ' + W('newHire') : ''));
-      if (truthy(n.vacant) && safeLink(n.link)) { const j = a(safeLink(n.link), W('jobLink')); if (/^https?:/i.test(j.getAttribute('href'))) { j.target = '_blank'; j.rel = 'noopener'; } row(W('status'), [W('openRole') + ' · ', j]); }
-      if (n.email) row(W('email'), a('mailto:' + n.email, n.email));
-      if (n.phone) row(W('phone'), a('tel:' + n.phone.replace(/[^\d+]/g, ''), n.phone));
-      if (n.boss) row(n._team ? W('reportsTo') : isHead(n.boss) ? W('partOf') : W('deputyTo'), linkTo(n.boss)); else if (n.up) row(W('reportsTo'), linkTo(n.up));
-      row(W('alsoReportsTo'), joinLinks(split(n.also_reports_to).map(i => model.byId.get(i)).filter(Boolean)));
+      if (truthy(n.vacant) && !safeLink(n.link)) row(W('status'), W('openRole'), 'status');
+      row(W('department'), n.department, 'department'); row(W('office'), n.office, 'office'); row(W('location'), n.location, 'location');
+      const sd = dateOf(n.start_date); if (sd && isSoon(n)) row(W('starts'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }), 'starts');
+      else if (sd) row(W('started'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + (isNew(n) ? ' · ' + W('newHire') : ''), 'started');
+      if (truthy(n.vacant) && safeLink(n.link)) { const j = a(safeLink(n.link), W('jobLink')); if (/^https?:/i.test(j.getAttribute('href'))) { j.target = '_blank'; j.rel = 'noopener'; } row(W('status'), [W('openRole') + ' · ', j], 'status'); }
+      if (n.email) row(W('email'), a('mailto:' + n.email, n.email), 'email');
+      if (n.phone) row(W('phone'), a('tel:' + n.phone.replace(/[^\d+]/g, ''), n.phone), 'phone');
+      if (n.boss) row(n._team ? W('reportsTo') : isHead(n.boss) ? W('partOf') : W('deputyTo'), linkTo(n.boss), n._team ? 'reportsto' : isHead(n.boss) ? 'partof' : 'deputyto'); else if (n.up) row(W('reportsTo'), linkTo(n.up), 'reportsto');
+      row(W('alsoReportsTo'), joinLinks(split(n.also_reports_to).map(i => model.byId.get(i)).filter(Boolean)), 'alsoreportsto');
       const deps = n.deps.filter(x => !x._team), teams = n.deps.filter(x => x._team);
-      if (deps.length) row(isHead(n) ? W('members') : deps.length > 1 ? W('deputies') : W('deputy'), joinLinks(deps));
-      if (teams.length) row(W('teams'), joinLinks(teams));
-      const direct = n.side.length + n.asst.length + n.kids.length; if (direct) row(W('directReports'), String(direct));
+      if (deps.length) row(isHead(n) ? W('members') : deps.length > 1 ? W('deputies') : W('deputy'), joinLinks(deps), isHead(n) ? 'members' : 'deputies');
+      if (teams.length) row(W('teams'), joinLinks(teams), 'teams');
+      const direct = n.side.length + n.asst.length + n.kids.length; if (direct && opts.directCount !== false) row(W('directReports'), String(direct), 'directreports');
       if (!opts.onPick) {
         // While focused, the link keeps the branch: #pko-focus=<branch>&pko=<person>.
         const href = location.href.split('#')[0] + (focus ? '#pko-focus=' + encodeURIComponent(focus) + (n.id !== focus ? '&pko=' + encodeURIComponent(n.id) : '') : '#pko=' + encodeURIComponent(n.id));
         const share = el('a', 'pko-link', W('copyLink')); share.href = href; share.dataset.copy = href;
-        row(W('linkHere'), share);
+        row(W('linkHere'), share, 'link');
       }
       if (dl.children.length) body.push(dl);
       const ft = leadOf(n);
@@ -1201,12 +1202,12 @@
       const data = root.querySelector('script.pko-data');
       let rows = [];
       try { rows = JSON.parse(data ? data.textContent : '[]'); } catch (e) { rows = []; }
-      root.pko = init(root, rows, { unitDesc: root.dataset.unitDesc !== '0', showErrors: root.dataset.showErrors === '1' });
+      root.pko = init(root, rows, { unitDesc: root.dataset.unitDesc !== '0', directCount: root.dataset.directCount !== '0', showErrors: root.dataset.showErrors === '1' });
       if (w.PeckingOrder.exporter) w.PeckingOrder.exporter.attach(root, root.pko);
     });
   }
   // The exporter is appended to this same file, so start after the whole file has run.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else Promise.resolve().then(auto);
 
-  w.PeckingOrder = { WORDS, DEPUTY_STYLES, FX, fxOffOf, legendOf, init, parse, parseCSV, parseJSON, toCSV, toJSON, build, COLS, inkFor, okColor, resetColors, rgbOf, AA, AAA, version: '1.0.2' };
+  w.PeckingOrder = { WORDS, DEPUTY_STYLES, FX, fxOffOf, legendOf, init, parse, parseCSV, parseJSON, toCSV, toJSON, build, COLS, inkFor, okColor, resetColors, rgbOf, AA, AAA, version: '1.0.3' };
 })(window);
