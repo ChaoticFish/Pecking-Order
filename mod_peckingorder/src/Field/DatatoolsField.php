@@ -95,6 +95,8 @@ class DatatoolsField extends FormField
             ['name, title', 'MOD_PECKINGORDER_REF_NAME'], ['roles', 'MOD_PECKINGORDER_REF_ROLES'], ['deputy_of', 'MOD_PECKINGORDER_REF_DEPUTY'],
             ['placement', 'MOD_PECKINGORDER_REF_PLACEMENT'], ['vacant', 'MOD_PECKINGORDER_REF_VACANT'], ['description', 'MOD_PECKINGORDER_REF_DESC'],
             ['also_reports_to', 'MOD_PECKINGORDER_REF_ALSO'], ['department, office, location, email, phone', 'MOD_PECKINGORDER_REF_CONTACT'],
+            ['phone2, phone3, phone_label…', 'MOD_PECKINGORDER_REF_PHONES'], ['position_start_date, company_start_date', 'MOD_PECKINGORDER_REF_DATES'],
+            ['profile_url, profile_label', 'MOD_PECKINGORDER_REF_PROFILE'], ['unit_url, unit_url_label, unit_info', 'MOD_PECKINGORDER_REF_UNIT_LINK'],
             ['photo', 'MOD_PECKINGORDER_REF_PHOTO'], ['accent', 'MOD_PECKINGORDER_REF_ACCENT'],
             ['columns', 'MOD_PECKINGORDER_REF_COLUMNS'], ['group_titles', 'MOD_PECKINGORDER_REF_GROUP_TITLES'], ['stack', 'MOD_PECKINGORDER_REF_STACK'],
             ['width', 'MOD_PECKINGORDER_REF_WIDTH'], ['background', 'MOD_PECKINGORDER_REF_BG'], ['color', 'MOD_PECKINGORDER_REF_COLOR'],

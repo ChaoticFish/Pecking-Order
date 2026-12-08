@@ -31,15 +31,39 @@ class PeckingOrderHelper
 
     /** Columns the chart uses. Anything else in the file stays on the server. */
     public const COLUMNS = ['id', 'parent', 'unit', 'name', 'title', 'roles', 'department', 'office', 'email', 'phone', 'location', 'photo',
-        'description', 'deputy_of', 'also_reports_to', 'placement', 'vacant', 'accent', 'width', 'background', 'color', 'deputy_style', 'start_date', 'link', 'class', 'columns', 'group_titles', 'stack'];
+        'description', 'deputy_of', 'also_reports_to', 'placement', 'vacant', 'accent', 'width', 'background', 'color', 'deputy_style', 'start_date', 'link', 'class', 'columns', 'group_titles', 'stack',
+        'position_start_date', 'company_start_date', 'phone_label', 'phone2', 'phone2_label', 'phone3', 'phone3_label',
+        'profile_url', 'profile_label', 'unit_url', 'unit_url_label', 'unit_info'];
 
     /** Field types for visibility. Name, title and unit (the chart's structure) are always shown. */
     public const FIELD_TYPES = [
-        'vis_org'     => ['roles', 'department', 'description', 'start_date', 'link'],
-        'vis_contact' => ['email', 'phone'],
+        'vis_org'     => ['roles', 'department', 'description', 'start_date', 'position_start_date', 'company_start_date', 'link', 'profile_url', 'profile_label', 'unit_url', 'unit_url_label', 'unit_info'],
+        'vis_contact' => ['email', 'phone', 'phone_label', 'phone2', 'phone2_label', 'phone3', 'phone3_label'],
         'vis_place'   => ['office', 'location'],
         'vis_photo'   => ['photo', 'photo_srcset', 'photo_large'],
     ];
+
+    /**
+     * Lines in the details panel, each with its own access level (line_<key>; -1 = Hidden).
+     * Lines backed by columns strip those columns for viewers below the level, so the data is never sent.
+     * The rest are worked out in the browser from the chart itself; for those the browser is told to leave the line out.
+     */
+    public const LINE_FIELDS = [
+        'department' => ['department'],
+        'office'     => ['office'],
+        'location'   => ['location'],
+        'email'      => ['email'],
+        'phone'      => ['phone', 'phone_label'],
+        'phone2'     => ['phone2', 'phone2_label'],
+        'phone3'     => ['phone3', 'phone3_label'],
+        'started'    => ['position_start_date', 'start_date'],
+        'company'    => ['company_start_date'],
+        'profile'    => ['profile_url', 'profile_label'],
+        'unitinfo'   => ['unit_info'],
+        'unitlink'   => ['unit_url', 'unit_url_label'],
+    ];
+
+    public const LINE_FLAGS = ['status', 'reportsto', 'deputyto', 'partof', 'alsoreportsto', 'deputies', 'members', 'teams', 'directreports', 'leader', 'link'];
 
     /** Defaults: Public (1) for organization and photo, Registered (2) for contact and place. */
     public const FIELD_DEFAULTS = ['vis_org' => 1, 'vis_contact' => 2, 'vis_place' => 2, 'vis_photo' => 1];
@@ -51,7 +75,7 @@ class PeckingOrderHelper
     {
         $user  = $app->getIdentity();
         $admin = $user && $user->authorise('core.manage', 'com_modules');
-        $out   = ['updated' => '', 'rows' => [], 'tree' => [], 'error' => null, 'admin' => (bool) $admin, 'vars' => $this->styleVars($params), 'file' => ''];
+        $out   = ['updated' => '', 'linesOff' => [], 'rows' => [], 'tree' => [], 'error' => null, 'admin' => (bool) $admin, 'vars' => $this->styleVars($params), 'file' => ''];
 
         $value = $this->sourceValue($params);
 
@@ -87,6 +111,7 @@ class PeckingOrderHelper
         }
 
         $out['rows'] = $this->forViewer($out['rows'], $params, $user ? $user->getAuthorisedViewLevels() : [1]);
+        $out['linesOff'] = $this->linesOff($params, $user ? $user->getAuthorisedViewLevels() : [1]);
         $out['tree'] = $this->buildTree($out['rows']);
 
         return $out;
@@ -135,6 +160,12 @@ class PeckingOrderHelper
             }
         }
 
+        foreach (self::LINE_FIELDS as $line => $fields) {
+            if (!$this->lineAllowed($params, $line, $levels)) {
+                array_push($hidden, ...$fields);
+            }
+        }
+
         $keep   = array_flip(array_diff(self::COLUMNS, $hidden));
         $photos = !\in_array('photo', $hidden, true) ? $this->shrinkray() : null;
         $out    = [];
@@ -150,6 +181,24 @@ class PeckingOrderHelper
         }
 
         return $out;
+    }
+
+    /** Whether this viewer may see a details-panel line (line_<key>: an access level, or -1 for Hidden). */
+    public function lineAllowed(Registry $params, string $line, array $levels): bool
+    {
+        $level = (int) $params->get('line_' . $line, 1);
+
+        if ($line === 'directreports' && (int) $params->get('direct_count', 1) === 0) {
+            return false;
+        }
+
+        return $level >= 0 && \in_array($level, array_map('intval', $levels), true);
+    }
+
+    /** The browser-side lines this viewer may not see, for data-lines-off. */
+    public function linesOff(Registry $params, array $levels): array
+    {
+        return array_values(array_filter(self::LINE_FLAGS, fn ($l) => !$this->lineAllowed($params, $l, $levels)));
     }
 
     /**
@@ -365,6 +414,82 @@ class PeckingOrderHelper
     /**
      * Limits sizes, keeps simple column names only, checks colors, and makes photo paths work from any page.
      */
+    /** Tags kept in unit_info, the department's "Other information". Everything else is unwrapped or dropped. */
+    public const HTML_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a'];
+
+    /**
+     * A small, safe subset of HTML: the tags above, and on links only an http(s), mailto:, tel: or site-path href.
+     * Scripts, styles, frames and their contents are dropped; other tags are unwrapped to their text.
+     */
+    public static function safeHtml(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        $doc  = new \DOMDocument();
+        $prev = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="utf-8"?><div id="pko-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+
+        $root = $doc->getElementById('pko-root');
+
+        if (!$root) {
+            return htmlspecialchars(strip_tags($html), ENT_QUOTES, 'UTF-8');
+        }
+
+        $walk = static function (\DOMNode $node) use (&$walk): string {
+            $out = '';
+
+            foreach ($node->childNodes as $c) {
+                if ($c instanceof \DOMText) {
+                    $out .= htmlspecialchars($c->nodeValue, ENT_QUOTES, 'UTF-8');
+                    continue;
+                }
+
+                if (!$c instanceof \DOMElement) {
+                    continue;
+                }
+
+                $tag = strtolower($c->tagName);
+
+                if (\in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'head', 'title'], true)) {
+                    continue;
+                }
+
+                if (!\in_array($tag, self::HTML_TAGS, true)) {
+                    $out .= $walk($c);
+                    continue;
+                }
+
+                if ($tag === 'br') {
+                    $out .= '<br>';
+                    continue;
+                }
+
+                $attr = '';
+
+                if ($tag === 'a') {
+                    $href = trim($c->getAttribute('href'));
+
+                    if ($href === '' || !(preg_match('#^(https?:|mailto:|tel:)#i', $href) || !preg_match('#^[a-z][a-z0-9+.-]*:#i', $href)) || str_starts_with($href, '//')) {
+                        $out .= $walk($c);
+                        continue;
+                    }
+
+                    $attr = ' href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '"';
+                }
+
+                $out .= '<' . $tag . $attr . '>' . $walk($c) . '</' . $tag . '>';
+            }
+
+            return $out;
+        };
+
+        return $walk($root);
+    }
+
     public function clean(array $rows): array
     {
         $out  = [];
@@ -387,10 +512,23 @@ class PeckingOrderHelper
                 }
             }
 
-            // Job posting links: web addresses, mailto: or site paths only.
-            if (($clean['link'] ?? '') !== '') {
-                $link          = trim($clean['link']);
-                $clean['link'] = preg_match('#^(https?:|mailto:)#i', $link) || !preg_match('#^[a-z][a-z0-9+.-]*:#i', $link) ? $link : '';
+            // Job posting and outside links: web addresses, mailto: or site paths only.
+            foreach (['link', 'profile_url', 'unit_url'] as $key) {
+                if (($clean[$key] ?? '') !== '') {
+                    $link        = trim($clean[$key]);
+                    $clean[$key] = preg_match('#^(https?:|mailto:)#i', $link) || !preg_match('#^[a-z][a-z0-9+.-]*:#i', $link) ? $link : '';
+                }
+            }
+
+            // start_date is the older name for position_start_date.
+            if (($clean['position_start_date'] ?? '') === '' && ($clean['start_date'] ?? '') !== '') {
+                $clean['position_start_date'] = $clean['start_date'];
+            }
+
+            unset($clean['start_date']);
+
+            if (($clean['unit_info'] ?? '') !== '') {
+                $clean['unit_info'] = self::safeHtml($clean['unit_info']);
             }
 
             // Your own CSS classes: plain class names, never ours (pko-…, is-…), at most 8.
@@ -411,8 +549,10 @@ class PeckingOrderHelper
                 }
             }
 
-            if (($clean['start_date'] ?? '') !== '' && !preg_match('/^\d{4}-\d{1,2}-\d{1,2}$/', trim($clean['start_date']))) {
-                $clean['start_date'] = '';
+            foreach (['position_start_date', 'company_start_date'] as $key) {
+                if (($clean[$key] ?? '') !== '' && !preg_match('/^\d{4}-\d{1,2}-\d{1,2}$/', trim($clean[$key]))) {
+                    $clean[$key] = '';
+                }
             }
 
             if (($clean['width'] ?? '') !== '') {

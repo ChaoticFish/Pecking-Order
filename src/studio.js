@@ -132,8 +132,14 @@
       { k: 'roles', l: 'Roles', h: 'Shown as chips. Separate with ;' },
       { k: 'vacant', l: 'Open role (vacant)', t: 'check' },
       { k: 'link', l: 'Job posting link', h: 'For an open role: adds a Help wanted tag and a link in the details. A web address or site path.' },
-      { k: 'start_date', l: 'Start date', t: 'date', h: 'Gets a New tag for a while (Look → New-hire tag).' },
+      { k: 'position_start_date', l: 'Started in this position', t: 'date', h: 'Gets a New tag for a while (Look → New-hire tag), or Starting soon if it\'s ahead.' },
+      { k: 'company_start_date', l: 'Joined the organization', t: 'date', h: 'Shown as Joined in the details. Work anniversaries can count from it (Easter eggs).' },
       { k: 'description', l: 'Description', t: 'area', h: 'Shown on unit cards and teams, and in the details panel.' }
+    ]],
+    ['Department', [
+      { k: 'unit_info', l: 'Other information', t: 'area', h: 'Shown when someone clicks the unit\'s heading. Simple HTML only: <p>, <strong>, <em>, <ul>/<ol>/<li>, <br> and links. Anything else is removed.' },
+      { k: 'unit_url', l: 'Department page', h: 'A link to this department elsewhere, e.g. a larger org chart. Opens in a new tab.' },
+      { k: 'unit_url_label', l: 'Department page link text', h: 'Empty uses the module\'s default (Department page).' }
     ]],
     ['Inside the card', [
       { k: 'columns', l: 'People per row', t: 'cols', h: 'How many deputies or team members sit side by side inside this card. A team uses its own setting, or else its leader\'s.' },
@@ -156,7 +162,12 @@
     ]],
     ['Contact and extras', [
       { k: 'department', l: 'Department' }, { k: 'office', l: 'Office' }, { k: 'location', l: 'Location' },
-      { k: 'email', l: 'Email', t: 'email' }, { k: 'phone', l: 'Phone' },
+      { k: 'email', l: 'Email', t: 'email' },
+      { k: 'phone', l: 'Phone 1' }, { k: 'phone_label', l: 'Phone 1 label', h: 'e.g. Office. Empty uses the module\'s default.' },
+      { k: 'phone2', l: 'Phone 2' }, { k: 'phone2_label', l: 'Phone 2 label', h: 'e.g. Mobile, Home, Green line.' },
+      { k: 'phone3', l: 'Phone 3' }, { k: 'phone3_label', l: 'Phone 3 label' },
+      { k: 'profile_url', l: 'Outside link', h: 'This person on another site (a larger org chart, a staff directory). Opens in a new tab.' },
+      { k: 'profile_label', l: 'Outside link text', h: 'Empty uses the module\'s default (Full profile).' },
       { k: 'photo', l: 'Photo', h: 'Path or URL, e.g. images/org/pat.jpg' }
     ]],
     ['ID', [{ k: 'id', l: 'ID', h: 'Unique. Letters, numbers, - and _. Renaming updates every reference.' }]]
@@ -351,9 +362,12 @@
   });
 
   /* ---------- look ---------- */
-  const LOOK_DEF = { startDepth: 0, wrapAt: 6, lines: 'solid', lineColor: '#8a99a3', cardw: 250, gap: 28, accent: '#05b5c3', cardBg: '', cardColor: '', bg: 'default', bgColor: '#f4f7f8', dotted: 'hover', mode: 'sparkle', unitDesc: true, directCount: true, dir: 'down', deputyStyle: 'inside', legend: '', filters: true, newDays: 90, fxSchool: true, fxSwim: true, fxPing: true, fxTrail: true, fxReel: true, fxDepth: true, fxRooster: true, fxKonami: true, fxTags: true, expTitle: '', expDate: true, expName: 'org-chart', page: 'letter', orient: 'auto' };
+  const LOOK_DEF = { startDepth: 0, wrapAt: 6, lines: 'solid', lineColor: '#8a99a3', cardw: 250, gap: 28, accent: '#05b5c3', cardBg: '', cardColor: '', bg: 'default', bgColor: '#f4f7f8', dotted: 'hover', mode: 'sparkle', unitDesc: true, directCount: true, dir: 'down', deputyStyle: 'inside', legend: '', filters: true, newDays: 90, fxSchool: true, fxSwim: true, fxPing: true, fxTrail: true, fxReel: true, fxDepth: true, fxRooster: true, fxKonami: true, fxTags: true, fxWords: true, fxRoosterclick: true, fxIdle: true, fxOctopus: true, fxBubbles: true, fxSharkweek: true, fxAnniversary: false, eggWords: 'fishie, peck', sharkStart: '', anniv: 'company', months: 'frost,hearts,clovers,rain,blossoms,sun,sun,sun,leaves,lanterns,leaves,snow', helpPos: 'bottom', expTitle: '', expDate: true, expName: 'org-chart', page: 'letter', orient: 'auto' };
   let look = Object.assign({}, LOOK_DEF, store.get('pko-studio:look') || {});
-  const FXL = { school: 'School formation intro', swim: 'Fish on search jumps', ping: 'Sonar ping', trail: 'Bubble trail', reel: 'Reel in / cast out', depth: 'Depth shading', rooster: 'Rooster', konami: 'Konami fish', tags: 'Tag shine and bob' };
+  const FXL = { school: 'School formation intro', swim: 'Fish on search jumps', ping: 'Sonar ping', trail: 'Bubble trail', reel: 'Reel in / cast out', depth: 'Depth shading', rooster: 'Rooster', konami: 'Konami fish', tags: 'Tag shine and bob', words: 'Hidden words', roosterclick: 'Click the rooster', idle: 'Idle swimmers', octopus: 'Octopus', bubbles: 'Double-click bubbles', sharkweek: 'Shark Week', anniversary: 'Work anniversaries' };
+  const EGGS = ['words', 'roosterclick', 'idle', 'octopus', 'bubbles', 'sharkweek', 'anniversary'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const LOOKN = { frost: 'Frost', hearts: 'Hearts', clovers: 'Clovers', rain: 'Rain', blossoms: 'Blossoms', sun: 'Sun glints', pride: 'Pride', bubbles: 'More bubbles', leaves: 'Falling leaves', lanterns: 'Jack-o\'-lanterns', bats: 'Bats', snow: 'Snow', off: 'Off' };
   const FXK = PO.FX.map(k => ['fx' + k[0].toUpperCase() + k.slice(1), k]);
   function applyLook(save) {
     const r = $('#pks-chart').style;
@@ -365,6 +379,8 @@
     chart.set('startDepth', look.startDepth); chart.set('wrapAt', look.wrapAt);
     chart.set('dir', look.dir); chart.set('deputyStyle', look.deputyStyle); chart.set('legend', look.legend); chart.set('filters', look.filters); chart.set('newDays', look.newDays);
     chart.set('fxOff', FXK.filter(([lk]) => !look[lk]).map(([, k]) => k));
+    chart.set('words', look.eggWords); chart.set('sharkStart', look.sharkStart); chart.set('anniv', look.anniv); chart.set('months', look.months);
+    PO.MONTH_LOOKS.forEach((_, i) => { const m = $('#pks-look-month' + i); if (m && document.activeElement !== m) m.value = look.months.split(',')[i] || 'off'; });
     $('#pks-look-wrapAt').disabled = look.dir === 'right';
     chart.set('unitDesc', look.unitDesc); chart.set('directCount', look.directCount); chart.set('dotted', look.dotted); chart.set('cardBg', look.cardBg); chart.set('cardColor', look.cardColor);
     const hexOf = (v, d) => { const c = PO.rgbOf(v); return c ? '#' + c.map(x => x.toString(16).padStart(2, '0')).join('') : d; };
@@ -376,7 +392,7 @@
     ['startDepth', 'wrapAt', 'lines', 'lineColor', 'cardw', 'gap', 'accent', 'cardBg', 'cardColor', 'bg', 'bgColor', 'dotted', 'mode'].forEach(k => { const i = $('#pks-look-' + k); if (i && document.activeElement !== i) i.value = look[k]; });
     $('#pks-look-unitDesc').checked = look.unitDesc; $('#pks-look-directCount').checked = look.directCount; $('#pks-look-expDate').checked = look.expDate; $('#pks-look-filters').checked = look.filters;
     FXK.forEach(([lk]) => { $('#pks-look-' + lk).checked = look[lk]; });
-    ['expTitle', 'expName', 'page', 'orient', 'dir', 'deputyStyle', 'legend', 'newDays'].forEach(k => { const i = $('#pks-look-' + k); if (document.activeElement !== i) i.value = look[k]; });
+    ['expTitle', 'expName', 'page', 'orient', 'dir', 'deputyStyle', 'legend', 'newDays', 'eggWords', 'sharkStart', 'anniv', 'helpPos'].forEach(k => { const i = $('#pks-look-' + k); if (document.activeElement !== i) i.value = look[k]; });
     Object.assign(exp.o, { title: look.expTitle, date: look.expDate, name: look.expName || 'org-chart', page: look.page, orient: look.orient });
     $('#pks-look-cardw-out').value = look.cardw + ' px'; $('#pks-look-gap-out').value = look.gap + ' px';
     const yes = v => v ? 'Yes' : 'No', cap = s => s[0].toUpperCase() + s.slice(1);
@@ -403,8 +419,17 @@
       `Filters (Controls tab)  ${look.filters ? 'Show' : 'Hide'}`,
       `New-hire tag for ...... ${look.newDays} days${look.newDays ? '' : ' (off)'}`,
       '',
+      `Help line (Controls) .. ${look.helpPos === 'top' ? 'Above the chart' : look.helpPos === 'off' ? 'Hide' : 'Below the chart'}`,
+      '',
       'Sparkle extras',
-      ...FXK.map(([lk, k]) => `${(FXL[k] + ' ').padEnd(23, '.')} ${look[lk] ? 'Yes' : 'No'}`),
+      ...FXK.filter(([, k]) => !EGGS.includes(k)).map(([lk, k]) => `${(FXL[k] + ' ').padEnd(23, '.')} ${look[lk] ? 'Yes' : 'No'}`),
+      '',
+      'Easter eggs tab',
+      ...FXK.filter(([, k]) => EGGS.includes(k)).map(([lk, k]) => `${(FXL[k] + ' ').padEnd(23, '.')} ${look[lk] ? 'Yes' : 'No'}`),
+      `Words ................. ${look.eggWords || '(empty)'}`,
+      `Shark Week starts ..... ${look.sharkStart || '(empty: last Sunday of July)'}`,
+      `Count from ............ ${look.anniv === 'position' ? 'Start date in the position' : 'Start date with the company'}`,
+      ...MONTHS.map((m, i) => `${(m + ' ').padEnd(23, '.')} ${LOOKN[look.months.split(',')[i]] || 'Off'}`),
       '',
       'Export tab',
       `Title on exports ...... ${look.expTitle || '(empty)'}`,
@@ -418,6 +443,7 @@
   $('#pks-look').addEventListener('input', e => {
     if (e.target.id === 'pks-look-cardBgPick') { look.cardBg = e.target.value; applyLook(true); return; }
     if (e.target.id === 'pks-look-cardColorPick') { look.cardColor = e.target.value; applyLook(true); return; }
+    if (/^pks-look-month\d+$/.test(e.target.id)) { const a = look.months.split(','); a[+e.target.id.slice(14)] = e.target.value; look.months = a.join(','); applyLook(true); return; }
     const k = e.target.id.replace('pks-look-', ''); if (!(k in LOOK_DEF)) return;
     look[k] = e.target.type === 'checkbox' ? e.target.checked : ['cardw', 'gap', 'startDepth', 'wrapAt', 'newDays'].includes(k) ? +e.target.value : e.target.value;
     if (k === 'startDepth') { applyLook(true); chart.load(rows); return; }
@@ -458,6 +484,8 @@
     return true;
   }
   function useRows(next, f, isDirty) {
+    // start_date is the older name for position_start_date; Studio writes the new name.
+    next.forEach(r => { if (r.start_date && !r.position_start_date) r.position_start_date = r.start_date; delete r.start_date; });
     rows = next; file = f;
     undo = []; redo = []; editing = null; setDirty(isDirty); syncButtons();
     $('#pks-file').textContent = f.name; $('#pks-banner').hidden = true;
@@ -612,8 +640,11 @@
     ['location', 'Location', ['location', 'work location', 'site', 'city', 'location name', 'work site']],
     ['office', 'Office or room', ['office', 'building', 'room', 'office location', 'desk']],
     ['email', 'Email', ['email', 'e mail', 'work email', 'email address', 'business email']],
-    ['phone', 'Phone', ['phone', 'work phone', 'phone number', 'telephone', 'mobile', 'business phone', 'extension']],
-    ['start_date', 'Start date', ['start date', 'hire date', 'date of hire', 'start', 'original hire date', 'date hired', 'seniority date']],
+    ['phone', 'Phone 1', ['phone', 'work phone', 'phone number', 'telephone', 'business phone', 'office phone', 'extension']],
+    ['phone2', 'Phone 2', ['mobile', 'mobile phone', 'cell', 'cell phone', 'phone 2', 'phone2', 'second phone']],
+    ['phone3', 'Phone 3', ['home phone', 'phone 3', 'phone3', 'other phone', 'alternate phone']],
+    ['position_start_date', 'Started in this position', ['position start date', 'position start', 'date in position', 'job start date', 'start date', 'start', 'effective date', 'role start date']],
+    ['company_start_date', 'Joined the organization', ['hire date', 'date of hire', 'original hire date', 'date hired', 'seniority date', 'service date', 'company start date', 'joined']],
     ['vacant', 'Open role (vacant)', ['vacant', 'vacancy', 'is vacant', 'open', 'position status']],
     ['photo', 'Photo', ['photo', 'picture', 'image', 'photo url']]
   ];
@@ -653,9 +684,9 @@
       const base = id; let n = 2; while (seen.has(id)) id = `${base}-${n++}`;
       seen.add(id); p.id = id; if (old) byOld.set(old, id);
       if (p.name) { const k = normH(p.name); byName.set(k, byName.has(k) ? null : id); }
-      if (p.start_date) p.start_date = toISO(p.start_date, o.dates);
+      ['position_start_date', 'company_start_date'].forEach(k => { if (p[k]) p[k] = toISO(p[k], o.dates); if (!p[k]) delete p[k]; });
       if (p.vacant) p.vacant = /^(1|y|yes|true|open|vacant)$/i.test(p.vacant) ? '1' : '';
-      if (!p.start_date) delete p.start_date; if (!p.vacant) delete p.vacant;
+      if (!p.vacant) delete p.vacant;
     });
     let missing = 0;
     out.forEach((p, i) => {
@@ -675,7 +706,7 @@
       let a = 0, b = 0; raw.forEach(r => { const m = mval(r, map.parent); if (!m) return; if (ids.has(m)) a++; if (names.has(normH(m)) || names.has(normH(swapName(m)))) b++; });
       return b > a ? 'name' : 'id';
     };
-    const guessDates = () => raw.some(r => { const m = mval(r, map.start_date).match(/^(\d{1,2})[/.-](\d{1,2})[/.-]/); return m && +m[1] > 12; }) ? 'dmy' : 'mdy';
+    const guessDates = () => raw.some(r => { const m = (mval(r, map.position_start_date) || mval(r, map.company_start_date)).match(/^(\d{1,2})[/.-](\d{1,2})[/.-]/); return m && +m[1] > 12; }) ? 'dmy' : 'mdy';
     grid.replaceChildren();
     const pairs = [];
     heads.forEach(h => { const n = normH(h); if (/\b(first|given)\b/.test(n)) heads.forEach(h2 => { if (/\b(last|surname|family)\b/.test(normH(h2))) pairs.push('+' + h + '+' + h2); }); });
@@ -692,7 +723,7 @@
     const read = () => { const m = {}; grid.querySelectorAll('select').forEach(s => { if (s.value) m[s.dataset.k] = s.value; }); return m; };
     const preview = () => {
       const m = read(), o = { mgr: $('#pks-map-mgr').value, dates: $('#pks-map-dates').value };
-      $('#pks-map-dates-row').hidden = $('#pks-map-dates-row-l').hidden = !m.start_date;
+      $('#pks-map-dates-row').hidden = $('#pks-map-dates-row-l').hidden = !m.position_start_date && !m.company_start_date;
       if (!m.name && !m.title) { $('#pks-map-sum').textContent = 'Pick at least a Name or a Title column.'; $('#pks-map-ok').disabled = true; return null; }
       const r = applyMap(raw, m, o), model = PO.build(r.rows);
       const bits = [`${r.rows.length} people`, `${model.roots.length} at the top`];

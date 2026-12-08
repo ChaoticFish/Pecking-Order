@@ -3,7 +3,8 @@
   'use strict';
 
   /* Column order used for exports and the field reference. */
-  const COLS = ['id', 'parent', 'unit', 'name', 'title', 'roles', 'department', 'office', 'email', 'phone', 'location', 'photo', 'description', 'deputy_of', 'also_reports_to', 'placement', 'vacant', 'accent', 'width', 'background', 'color', 'deputy_style', 'start_date', 'link', 'class', 'columns', 'group_titles', 'stack'];
+  const COLS = ['id', 'parent', 'unit', 'name', 'title', 'roles', 'department', 'office', 'email', 'phone', 'location', 'photo', 'description', 'deputy_of', 'also_reports_to', 'placement', 'vacant', 'accent', 'width', 'background', 'color', 'deputy_style', 'position_start_date', 'company_start_date', 'link', 'class', 'columns', 'group_titles', 'stack',
+    'phone_label', 'phone2', 'phone2_label', 'phone3', 'phone3_label', 'profile_url', 'profile_label', 'unit_url', 'unit_url_label', 'unit_info'];
   const LISTS = ['roles', 'also_reports_to'];
   const PLACEMENTS = ['', 'child', 'side', 'side-left', 'side-right', 'assistant', 'assistant-left', 'assistant-right', 'team'];
   const DEPUTY_STYLES = ['inside', 'beside', 'stem'];
@@ -17,6 +18,31 @@
   const dateOf = v => { const m = String(v || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!m) return null; const d = new Date(+m[1], m[2] - 1, +m[3]); return d.getMonth() === m[2] - 1 ? d : null; };
   // Job posting links: web addresses, mailto: or site paths; never javascript: and friends.
   const safeLink = v => { v = String(v || '').trim(); return v && (/^(https?:|mailto:)/i.test(v) || !/^[a-z][a-z0-9+.-]*:/i.test(v)) ? v : ''; };
+  // The position start date (start_date is its older name) and the date with the company.
+  const posDate = n => dateOf(n.position_start_date || n.start_date);
+  // unit_info: a small, safe subset of HTML (the module also cleans it on the server). Returns a fragment.
+  const HTML_OK = ['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI', 'A'];
+  const HTML_DROP = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'SVG', 'MATH', 'HEAD', 'TITLE'];
+  function safeHtml(html) {
+    const frag = document.createDocumentFragment();
+    if (!String(html || '').trim()) return frag;
+    const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+    const walk = (from, to) => from.childNodes.forEach(c => {
+      if (c.nodeType === 3) { to.append(c.data); return; }
+      if (c.nodeType !== 1) return;
+      const tag = c.tagName.toUpperCase();
+      if (HTML_DROP.includes(tag)) return;
+      if (!HTML_OK.includes(tag)) { walk(c, to); return; }
+      if (tag === 'A') {
+        const href = (c.getAttribute('href') || '').trim();
+        if (!href || href.startsWith('//') || !(/^(https?:|mailto:|tel:)/i.test(href) || !/^[a-z][a-z0-9+.-]*:/i.test(href))) { walk(c, to); return; }
+        const a = el('a'); a.href = href; if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } walk(c, a); to.append(a); return;
+      }
+      const e = document.createElement(tag.toLowerCase()); walk(c, e); to.append(e);
+    });
+    walk(doc.body.firstChild || doc.body, frag);
+    return frag;
+  }
   // Your own CSS classes from the class column: plain class names only, and never ours (pko-…, is-…).
   const classesOf = n => String(n.class || '').split(/[\s,]+/).filter(c => /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/.test(c) && !/^(pko-|is-)/i.test(c)).slice(0, 8);
   const split = v => String(v || '').split(/[;|]/).map(s => s.trim()).filter(Boolean);
@@ -227,8 +253,10 @@
       const ds = String(n.deputy_style || '').trim().toLowerCase();
       if (ds && !DEPUTY_STYLES.includes(ds)) warn(n.id, `deputy_style "${n.deputy_style}" isn't inside, beside or stem, so the chart's setting is used.`);
       n._ds = DEPUTY_STYLES.includes(ds) ? ds : '';
-      if (n.start_date && !dateOf(n.start_date)) warn(n.id, `start_date "${n.start_date}" should be a date like 2026-11-05 (year-month-day), so it's ignored.`);
-      if (n.link && !safeLink(n.link)) warn(n.id, `link "${n.link}" isn't a web address or site path, so it's ignored.`);
+      ['position_start_date', 'start_date', 'company_start_date'].forEach(k => { if (n[k] && !dateOf(n[k])) warn(n.id, `${k} "${n[k]}" should be a date like 2026-11-05 (year-month-day), so it's ignored.`); });
+      ['link', 'profile_url', 'unit_url'].forEach(k => { if (n[k] && !safeLink(n[k])) warn(n.id, `${k} "${n[k]}" isn't a web address or site path, so it's ignored.`); });
+      if (n.unit_url && !n.unit) warn(n.id, 'has a unit_url but no unit, so the department link has nowhere to show.');
+      if (n.unit_info && !n.unit) warn(n.id, 'has unit_info but no unit, so it has nowhere to show.');
       if (n._team && !n.name && !n.title) warn(n.id, 'is a team with no name, so its heading is empty.');
       const cols = String(n.columns || '').trim();
       if (cols && !/^[1-6]$/.test(cols)) warn(n.id, `columns "${n.columns}" should be a number from 1 to 6, so it's ignored.`);
@@ -249,7 +277,7 @@
   const WORDS = {
     openRole: 'Open role', status: 'Status', department: 'Department', office: 'Office', location: 'Location',
     email: 'Email', phone: 'Phone', deputyTo: 'Deputy to', reportsTo: 'Reports to', alsoReportsTo: 'Also reports to',
-    deputy: 'Deputy', deputies: 'Deputies', members: 'Members', partOf: 'Part of', teams: 'Teams', directReports: 'Direct reports', linkHere: 'Link here', copyLink: 'Copy link',
+    deputy: 'Deputy', deputies: 'Deputies', members: 'Members', partOf: 'Part of', teams: 'Teams', directReports: 'Direct reports', linkHere: 'Link here', leader: 'Led by', joined: 'Joined', moreInfo: 'More', profileLink: 'Full profile', unitLink: 'Department page', opensNew: '(opens in a new tab)', unitDetails: 'About {unit}', copyLink: 'Copy link',
     linkCopied: 'Link copied ✓', rightClickCopy: 'Right-click to copy the link', close: 'Close',
     found: '{n} found', noOne: 'No one', nOfM: '{i} of {n}', toggle: 'Show or hide the {n} below {name}',
     sadOn: '😐 Sad mode', sadOff: '✨ Bring back the sparkle',
@@ -258,6 +286,8 @@
     exportBusy: '🎣 Reeling it in…', exportBusySad: 'Please wait.', exportDone: 'Saved {file}', exportFail: 'Couldn\'t make the file: {msg}', asOf: 'As of {date}',
     newHire: 'New', soon: 'Starting soon', started: 'Started', starts: 'Starts', updated: 'Updated {date}', listView: 'List view', helpWanted: 'Help wanted', jobLink: 'See the job posting',
     konami: '🐟 +30 lives. The school says hi.', konamiSad: '🐟 …no.',
+    crow: '🐓 Cock-a-doodle-doo!', roosterTired: '🐓 Okay, okay. The rooster needs a minute.', secret: '🐟 You found a secret.', inked: '🐙 Inked. Nobody by that name down here.',
+    sharkWeek: '🦈 It\'s Shark Week. Keep your fins inside the chart.', anniv: '{n} years today', anniv1: '1 year today',
     filter: 'Filter', allDepartments: 'All departments', allLocations: 'All locations', allRoles: 'All roles', openRoles: 'Open roles',
     clearFilters: 'Clear filters', filterCount: '{n} match', filterNone: '🐟 Nobody matches. Not even a minnow.', legend: 'Key',
     wholeChart: 'Whole chart', focusBranch: 'Focus on this branch', crumbs: 'Branch',
@@ -266,7 +296,13 @@
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
   // Sparkle extras that can be switched off one by one: "rooster, depth" or an array. Anything else is ignored.
-  const FX = ['school', 'swim', 'ping', 'trail', 'reel', 'depth', 'rooster', 'konami', 'tags'];
+  const FX = ['school', 'swim', 'ping', 'trail', 'reel', 'depth', 'rooster', 'konami', 'tags', 'words', 'roosterclick', 'idle', 'octopus', 'bubbles', 'sharkweek', 'anniversary'];
+  // Month looks: one choice per month (January first). 'off' turns that month off.
+  const MONTH_LOOKS = [['frost'], ['hearts'], ['clovers'], ['rain'], ['blossoms'], ['pride', 'sun'], ['sun', 'bubbles'], ['sun', 'bubbles'], ['leaves'], ['lanterns', 'bats'], ['leaves'], ['snow']];
+  const MONTH_DEFAULT = ['frost', 'hearts', 'clovers', 'rain', 'blossoms', 'sun', 'sun', 'sun', 'leaves', 'lanterns', 'leaves', 'snow'];
+  const monthsOf = v => { const a = String(v || '').split(/[\s,]+/); return MONTH_DEFAULT.map((d, i) => { const x = String(a[i] || '').trim().toLowerCase(); return x === 'off' || MONTH_LOOKS[i].includes(x) ? x : (v ? 'off' : d); }); };
+  // Shark Week: 7 days from a MM-DD start, or from the last Sunday of July.
+  const lastSundayOfJuly = y => { const d = new Date(y, 6, 31); d.setDate(31 - d.getDay()); return d; };
   const fxOffOf = v => new Set((Array.isArray(v) || v instanceof Set ? [...v] : String(v || '').split(/[\s,]+/)).map(x => String(x).trim().toLowerCase()).filter(x => FX.includes(x)));
 
   // Legend: [{color, label}] from JSON, or lines like "#7b4fd6 = Engineering".
@@ -280,7 +316,9 @@
   /* ---------- the chart ---------- */
   function init(root, rows, opts) {
     opts = Object.assign({ unitDesc: true, showErrors: true, dotted: root.dataset.dotted || 'hover', startDepth: parseInt(root.dataset.startDepth || '0', 10) || 0, wrapAt: root.dataset.wrapAt != null ? parseInt(root.dataset.wrapAt, 10) || 0 : 6, cardBg: root.dataset.cardBg || '', cardColor: root.dataset.cardColor || '', deputyStyle: root.dataset.deputyStyle || 'inside', dir: root.dataset.dir === 'right' ? 'right' : 'down',
-      filters: root.dataset.filters !== '0', updated: root.dataset.updated || '', newDays: root.dataset.newDays != null && root.dataset.newDays !== '' ? Math.max(0, parseInt(root.dataset.newDays, 10) || 0) : 90, legend: legendOf(root.dataset.legend), fxOff: fxOffOf(root.dataset.fxOff), onPick: null, onDrop: null, onRender: null }, opts || {});
+      filters: root.dataset.filters !== '0', updated: root.dataset.updated || '', newDays: root.dataset.newDays != null && root.dataset.newDays !== '' ? Math.max(0, parseInt(root.dataset.newDays, 10) || 0) : 90, legend: legendOf(root.dataset.legend), fxOff: fxOffOf(root.dataset.fxOff), linesOff: new Set(String(root.dataset.linesOff || '').split(/[\s,]+/).filter(Boolean)),
+      words: root.dataset.words != null ? root.dataset.words : 'fishie, peck', months: monthsOf(root.dataset.months), sharkStart: root.dataset.sharkStart || '', anniv: root.dataset.anniv === 'position' ? 'position' : 'company',
+      phoneLabels: [root.dataset.phoneLabel1, root.dataset.phoneLabel2, root.dataset.phoneLabel3], profileLabel: root.dataset.profileLabel || '', unitLinkLabel: root.dataset.unitLinkLabel || '', onPick: null, onDrop: null, onRender: null }, opts || {});
     const view = root.querySelector('.pko-view'), stage = root.querySelector('.pko-stage'), tree = root.querySelector('.pko-tree');
     const search = root.querySelector('.pko-search'), count = root.querySelector('.pko-count');
     const errBox = root.querySelector('.pko-errs'), sadNote = root.querySelector('.pko-sadnote'), modeBtn = root.querySelector('.pko-mode');
@@ -300,10 +338,11 @@
     const fx = () => mode === 'sparkle' && !reduced();
     // One sparkle extra: Sparkle mode, no reduced motion, and not switched off in the settings.
     const on = k => fx() && !opts.fxOff.has(k);
-    const syncFx = () => ['depth', 'rooster', 'tags'].forEach(k => root.classList.toggle('no-fx-' + k, opts.fxOff.has(k)));
+    const syncFx = () => ['depth', 'rooster', 'tags', 'roosterclick'].forEach(k => root.classList.toggle('no-fx-' + k, opts.fxOff.has(k)));
     opts.fxOff = fxOffOf(opts.fxOff); syncFx();
+    if (!Array.isArray(opts.months)) opts.months = monthsOf(opts.months);
     // New hire: started within the last newDays days (0 turns it off).
-    const daysIn = n => { const d = dateOf(n.start_date); if (!d) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / 864e5); };
+    const daysIn = n => { const d = posDate(n); if (!d) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / 864e5); };
     const isNew = n => { const k = daysIn(n); return k != null && opts.newDays > 0 && k >= 0 && k <= opts.newDays; };
     // Starting soon: a start date in the future, within the same window.
     const isSoon = n => { const k = daysIn(n); return k != null && opts.newDays > 0 && k < 0 && -k <= opts.newDays; };
@@ -326,7 +365,9 @@
       // A shared title is shown once above the group; each person still says it to screen readers.
       if (n.title) t.append(el('span', 'pko-title' + (shared ? ' pko-vh' : ''), n.title));
       const nm = el('span', 'pko-name', nameLine(n)); t.append(nm);
-      if (isNew(n)) nm.append(' ', el('span', 'pko-new', W('newHire')));
+      const an = anniv(n);
+      if (an) { const t = el('span', 'pko-new is-anniv'); const p = el('span', 'pko-party', '🎉 '); p.setAttribute('aria-hidden', 'true'); t.append(p, an.text); nm.append(' ', t); }
+      else if (isNew(n)) nm.append(' ', el('span', 'pko-new', W('newHire')));
       else if (isSoon(n)) nm.append(' ', el('span', 'pko-new is-soon', W('soon')));
       if (truthy(n.vacant) && safeLink(n.link)) nm.append(' ', el('span', 'pko-hiring', W('helpWanted')));
       const roles = split(n.roles); if (roles.length) t.append(chips(roles));
@@ -392,7 +433,12 @@
       }
       if (n._team) { c.classList.add('is-unit', 'is-team', 'has-head'); c.append(teamHead(n)); }
       else if (isHead(n)) { c.classList.add('is-unit', 'has-head'); const u = el('div', 'pko-unitname'); u.append(headBtn(n)); c.append(u); }
-      else if (n.unit) { c.classList.add('is-unit'); c.append(el('div', 'pko-unitname', n.unit)); }
+      else if (n.unit) {
+        // The department's own heading opens the department's details.
+        c.classList.add('is-unit'); const u = el('div', 'pko-unitname'), ub = el('button', 'pko-unitbtn', n.unit);
+        ub.type = 'button'; ub.dataset.unit = n.id; ub.setAttribute('aria-haspopup', 'dialog'); ub.setAttribute('aria-label', fill(W('unitDetails'), { unit: n.unit }));
+        u.append(ub); c.append(u);
+      }
       else if (truthy(n.vacant)) c.classList.add('is-vacant');
       if (!isHead(n)) c.append(person(n, false));
       // A team's own people always sit inside its card, whatever the deputy style.
@@ -477,7 +523,7 @@
       if (focus && !model.byId.has(focus)) focus = null;
       const fr = focus && model.byId.get(focus);
       tree.replaceChildren(...(fr ? [node(fr)] : model.roots.map(node)));
-      decorate();
+      decorate(); season(); sharkWeek();
       crumbs(); showUpdated();
       collapsed.forEach(id => { const li = tree.querySelector(`.pko-node[data-id="${CSS.escape(id)}"]`); if (li) setCollapsed(li, true); });
       if (!o.keep && opts.startDepth > 0) collapseFrom(opts.startDepth);
@@ -684,7 +730,7 @@
       }
     }
     // Sonar: a ring pulses out from a card.
-    let pingTimer = 0;
+    let pingTimer = 0, inkTimer = 0;
     function ping(c, delay, times) {
       if (!on('ping') || !c || !c.isConnected) return;
       const r = el('span', 'pko-ping'); r.setAttribute('aria-hidden', 'true'); c.append(r);
@@ -736,12 +782,132 @@
     document.addEventListener('keydown', e => {
       if (opts.fxOff.has('konami') || !root.isConnected || !root.offsetParent || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) return;
       const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      // ↑↑↓↓←→←→ then B A, or then Enter (letters can be caught by the browser's find-as-you-type).
+      if (kpos === 8 && k === 'Enter') { kpos = 0; konami(); return; }
       kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? (kpos === 2 ? 2 : 1) : 0);
       if (kpos === KONAMI.length) { kpos = 0; konami(); }
     });
     function toast(msg) {
       const t = el('div', 'pko-toast', msg); t.setAttribute('role', 'status'); view.append(t);
       setTimeout(() => t.remove(), 3600);
+    }
+    // Hidden words: type one anywhere on the page (or in the chart's search box) for a surprise.
+    const wordList = () => String(opts.words || '').split(',').map(x => x.trim().toLowerCase()).filter(x => x.length >= 3);
+    let typed = '';
+    document.addEventListener('keydown', e => {
+      if (!on('words') || !root.isConnected || !root.offsetParent || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (!e.key || e.key.length !== 1) return;
+      typed = (typed + e.key.toLowerCase()).slice(-40);
+      const hit = wordList().find(x => typed.endsWith(x)); if (hit) { typed = ''; secret(); }
+    });
+    function secret() {
+      if (!on('words')) return;
+      toast(W('secret'));
+      const pick = Math.floor(Math.random() * 3);
+      if (pick === 0) { crow(); return; }
+      if (pick === 1) { tree.querySelectorAll('.pko-card').forEach((c, j) => c.animate([{ transform: 'none' }, { transform: 'translateY(-8px) rotate(-1.5deg)' }, { transform: 'translateY(0) rotate(1.5deg)' }, { transform: 'none' }], { duration: 600, delay: (j % 16) * 35 })); return; }
+      const W2 = view.clientWidth, H = view.clientHeight;
+      for (let i = 0; i < 12; i++) { const f = sprite(FISH[i % FISH.length]), y = 30 + Math.random() * (H - 60); f.animate([{ transform: `translate(${W2 + 30}px,${y}px)` }, { transform: `translate(-50px,${y + (Math.random() - 0.5) * 60}px)` }], { duration: 2200 + Math.random() * 800, delay: i * 90, easing: 'ease-in-out', fill: 'backwards' }).onfinish = () => f.remove(); }
+    }
+    // The rooster: crows and hops. Click it a few times and it has opinions.
+    function crow() {
+      const k = tree.querySelector('.pko-rooster'); toast(W('crow'));
+      if (k && fx()) k.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-14deg) scale(1.25)', offset: 0.3 }, { transform: 'translateY(0) rotate(10deg)', offset: 0.6 }, { transform: 'none' }], { duration: 900, easing: 'ease-out' });
+    }
+    let rClicks = 0, rTimer = 0;
+    view.addEventListener('click', e => {
+      const k = e.target.closest && e.target.closest('.pko-rooster'); if (!k || !on('roosterclick')) return;
+      e.stopPropagation();
+      k.animate([{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-10deg)' }, { transform: 'none' }], { duration: 320 });
+      clearTimeout(rTimer); rTimer = setTimeout(() => { rClicks = 0; }, 2500);
+      if (++rClicks === 3) crow(); else if (rClicks === 7) { rClicks = 0; toast(W('roosterTired')); k.animate([{ transform: 'none' }, { transform: 'rotate(80deg) translateY(6px)' }, { transform: 'rotate(80deg) translateY(6px)', offset: 0.85 }, { transform: 'none' }], { duration: 3000 }); }
+    });
+    // Idle: nobody has touched the chart for a while, so a fish (and now and then a shark chasing it) swims past.
+    let lastMove = Date.now(), idleRuns = 0;
+    ['pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(t => root.addEventListener(t, () => { lastMove = Date.now(); }, { passive: true }));
+    setInterval(() => {
+      if (!on('idle') || document.hidden || !root.isConnected || !root.offsetParent || listMode || Date.now() - lastMove < 40000) return;
+      lastMove = Date.now(); idleRuns++;
+      const W2 = view.clientWidth, H = view.clientHeight, y = 40 + Math.random() * Math.max(40, H - 100), shark = idleRuns % 3 === 0 || inSharkWeek();
+      const swimBy = (txt, size, delay, dur) => { const f = sprite(txt); if (size) f.style.fontSize = size; f.animate([{ transform: `translate(-60px,${y}px) scaleX(-1)` }, { transform: `translate(${W2 * 0.5}px,${y - 14}px) scaleX(-1)` }, { transform: `translate(${W2 + 60}px,${y}px) scaleX(-1)` }], { duration: dur, delay, easing: 'linear', fill: 'backwards' }).onfinish = () => f.remove(); };
+      swimBy(FISH[idleRuns % FISH.length], '', 0, 7000);
+      if (shark) swimBy('🦈', '2.4rem', 1300, 6200);
+    }, 5000);
+    // A search that finds nobody: an octopus inks it.
+    function octopus() {
+      if (!on('octopus')) return;
+      toast(W('inked'));
+      const o = sprite('🐙'); o.style.fontSize = '2.2rem';
+      o.animate([{ opacity: 0, transform: 'translate(24px,70px) scale(.4)' }, { opacity: 1, offset: 0.25, transform: 'translate(24px,14px) scale(1)' }, { opacity: 1, offset: 0.8, transform: 'translate(30px,10px) scale(1) rotate(-8deg)' }, { opacity: 0, transform: 'translate(10px,80px) scale(.5)' }], { duration: 2600, easing: 'ease-in-out' }).onfinish = () => o.remove();
+      for (let i = 0; i < 7; i++) {
+        const b = el('span', 'pko-ink'); b.setAttribute('aria-hidden', 'true'); view.append(b);
+        b.animate([{ opacity: 0.8, transform: `translate(60px,40px) scale(.3)` }, { opacity: 0, transform: `translate(${70 + Math.random() * 120}px,${20 + Math.random() * 70}px) scale(${1.5 + Math.random() * 2})` }], { duration: 1400 + Math.random() * 500, delay: 500 + i * 60, easing: 'ease-out', fill: 'backwards' }).onfinish = () => b.remove();
+      }
+    }
+    // Double-click empty water: a burst of bubbles where you clicked.
+    view.addEventListener('dblclick', e => {
+      if (!on('bubbles') || (e.target.closest && e.target.closest('.pko-card, button, a, input'))) return;
+      const vr = view.getBoundingClientRect(), cx = e.clientX - vr.left, cy = e.clientY - vr.top;
+      for (let i = 0; i < 16; i++) {
+        const b = el('span', 'pko-bub'); view.append(b);
+        const ang = Math.random() * Math.PI * 2, d = 20 + Math.random() * 60, sz = 0.6 + Math.random() * 1.4;
+        b.animate([{ opacity: 0.9, transform: `translate(${cx - 4}px,${cy - 4}px) scale(${sz})` }, { opacity: 0, transform: `translate(${cx - 4 + Math.cos(ang) * d}px,${cy - 4 + Math.sin(ang) * d - 50}px) scale(${sz * 1.5})` }],
+          { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => b.remove();
+      }
+    });
+    // Shark Week: 7 days a year. A shark cruises by now and then, fins show behind cards, and the Konami school is all sharks.
+    function sharkWindow(today) {
+      const y = today.getFullYear(), m = String(opts.sharkStart || '').trim().match(/^(\d{1,2})-(\d{1,2})$/);
+      const at = yr => m ? new Date(yr, +m[1] - 1, +m[2]) : lastSundayOfJuly(yr);
+      for (const yr of [y, y - 1]) { const a = at(yr), b = new Date(a); b.setDate(a.getDate() + 7); if (today >= a && today < b) return true; }
+      return false;
+    }
+    function inSharkWeek() { if (!on('sharkweek')) return false; const t = new Date(); t.setHours(12, 0, 0, 0); return sharkWindow(t); }
+    let sharkSaid = false, sharkTimer = 0;
+    function sharkWeek() {
+      tree.querySelectorAll('.pko-fin').forEach(f => f.remove());
+      clearInterval(sharkTimer);
+      if (!inSharkWeek()) return;
+      if (!sharkSaid) { sharkSaid = true; setTimeout(() => toast(W('sharkWeek')), 1800); }
+      [...tree.querySelectorAll('.pko-card')].filter((c, i) => i % 4 === 1).slice(0, 6).forEach(c => { const f = el('span', 'pko-fin'); f.setAttribute('aria-hidden', 'true'); c.append(f); });
+      sharkTimer = setInterval(() => {
+        if (!fx() || document.hidden || !root.offsetParent || listMode) return;
+        const W2 = view.clientWidth, H = view.clientHeight, y = H * (0.3 + Math.random() * 0.4), f = sprite('🦈'); f.style.fontSize = '2.6rem';
+        f.animate([{ transform: `translate(${W2 + 60}px,${y}px)` }, { transform: `translate(-80px,${y + 30}px)` }], { duration: 5200, easing: 'ease-in-out' }).onfinish = () => f.remove();
+      }, 30000);
+    }
+    // Work anniversary: on the day, the card gets a tag and the details say how many years.
+    function anniv(n) {
+      if (!on('anniversary')) return null;
+      const d = opts.anniv === 'position' ? posDate(n) : dateOf(n.company_start_date); if (!d) return null;
+      const t = new Date(); const yrs = t.getFullYear() - d.getFullYear();
+      if (yrs < 1 || d.getMonth() !== t.getMonth() || d.getDate() !== t.getDate()) return null;
+      return { years: yrs, text: yrs === 1 ? W('anniv1') : fill(W('anniv'), { n: yrs }) };
+    }
+    // Month looks: a light layer of seasonal bits over the water. Never over text, never in exports.
+    const LOOK_BITS = { frost: ['❄', '·'], hearts: ['♥'], clovers: ['☘'], rain: ['╱'], blossoms: ['✿', '❀'], sun: ['✦', '✧'], bubbles: [], leaves: ['🍂', '🍁'], lanterns: ['🎃'], bats: ['🦇'], snow: ['❄', '❅', '❆'], pride: ['♥'] };
+    const PRIDE = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'];
+    function season() {
+      root.querySelectorAll('.pko-season').forEach(x => x.remove());
+      const look = opts.months[new Date().getMonth()];
+      root.dataset.look = look && look !== 'off' && !reduced() ? look : '';
+      if (!root.dataset.look || !view) return;
+      const layer = el('div', 'pko-season is-' + look); layer.setAttribute('aria-hidden', 'true'); view.append(layer);
+      const bits = LOOK_BITS[look] || [], n = look === 'rain' ? 24 : 14;
+      for (let i = 0; i < n; i++) {
+        const b = el('span', look === 'bubbles' ? 'pko-sbub' : 'pko-sbit', bits.length ? bits[i % bits.length] : '');
+        if (look === 'pride') b.style.color = PRIDE[i % PRIDE.length];
+        b.style.left = (Math.random() * 100) + '%';
+        const fall = !['sun', 'bubbles'].includes(look), dur = look === 'rain' ? 1400 + Math.random() * 600 : 9000 + Math.random() * 7000;
+        const drift = (Math.random() - 0.5) * 80;
+        b.animate(fall
+          ? [{ opacity: 0, transform: 'translate(0,-20px) rotate(0)' }, { opacity: 0.55, offset: 0.1 }, { opacity: 0.55, offset: 0.85 }, { opacity: 0, transform: `translate(${look === 'rain' ? -30 : drift}px,var(--pko-sh-h,640px)) rotate(${look === 'rain' ? 0 : 200}deg)` }]
+          : [{ opacity: 0, transform: 'translate(0,var(--pko-sh-h,640px)) scale(.6)' }, { opacity: 0.5, offset: 0.2 }, { opacity: 0.5, offset: 0.8 }, { opacity: 0, transform: `translate(${drift}px,-20px) scale(1)` }],
+          { duration: dur, delay: -Math.random() * dur, iterations: Infinity, easing: 'linear' });
+        layer.append(b);
+      }
+      layer.style.setProperty('--pko-sh-h', Math.max(200, view.clientHeight) + 'px');
     }
     function konami() {
       if (mode === 'sad') {
@@ -753,7 +919,7 @@
       if (!fx()) return;
       const W2 = view.clientWidth, H = view.clientHeight, n = 18;
       for (let i = 0; i <= n; i++) {
-        const shark = i === n, f = sprite(shark ? '🦈' : FISH[i % FISH.length]);
+        const shark = i === n, f = sprite(shark || inSharkWeek() ? '🦈' : FISH[i % FISH.length]);
         if (shark) f.style.fontSize = '2.6rem';
         const y = shark ? H / 2 : 40 + Math.random() * (H - 80), amp = 10 + Math.random() * 18, frames = [];
         for (let j = 0; j <= 20; j++) { const t = j / 20; frames.push({ transform: `translate(${-60 + (W2 + 120) * t}px,${y + Math.sin(t * Math.PI * 4 + i) * amp}px) scaleX(-1)` }); }
@@ -786,8 +952,37 @@
         if (low) row.style.setProperty('--pko-hly', `calc(${low}px - var(--pko-lw)/2)`);
       });
     }
+    // Side cards: each line runs straight from the card's own middle. A single side card beside a top card is moved
+    // down to line up with that card's middle; if it can't be, and it still overlaps the card, the line goes straight across
+    // at the side card's middle. Only cards that can't meet get a step on the spine between them.
+    function alignSides() {
+      const ltr = opts.dir === 'right', ax = ltr ? 'x' : 'y', sz = ltr ? 'w' : 'h';
+      const uls = [...tree.querySelectorAll('.pko-side')];
+      uls.forEach(ul => { ul.style.marginTop = ul.style.marginLeft = ''; ul.classList.remove('is-al'); });
+      const cardOf = li => li.querySelector(':scope > .pko-card, :scope > .pko-aunit > .pko-card');
+      const mid = e => { const b = boxOf(e); return b[ax] + b[sz] / 2; };
+      uls.forEach(ul => {
+        const host = ul.parentElement, lis = [...ul.children];
+        const P = host.classList.contains('pko-aunit') ? host.querySelector(':scope > .pko-card') : host.querySelector(':scope > .pko-cw > .pko-card');
+        if (!P || !lis.length || !ul.offsetParent || !P.offsetParent) return;
+        if (host.classList.contains('pko-top') && lis.length === 1 && cardOf(lis[0])) {
+          const sh = mid(P) - mid(cardOf(lis[0])); if (sh > 0.5) ul.style[ltr ? 'marginLeft' : 'marginTop'] = sh + 'px';
+        }
+        const pb = boxOf(P), pm = pb[ax] + pb[sz] / 2, mids = lis.map(li => { const c = cardOf(li); return c && c.offsetParent ? mid(c) : null; });
+        if (mids.some(m => m == null)) return;
+        let lo = Math.min(...mids), hi = Math.max(...mids);
+        if (!(lis.length === 1 && mids[0] >= pb[ax] && mids[0] <= pb[ax] + pb[sz])) { lo = Math.min(lo, pm); hi = Math.max(hi, pm); }
+        lis.forEach((li, i) => {
+          const b = boxOf(li)[ax];
+          li.style.setProperty('--pko-hy', (mids[i] - b) + 'px');
+          li.style.setProperty('--pko-st', i ? '0px' : (lo - b) + 'px');
+          li.style.setProperty('--pko-sh', i ? '0px' : (hi - lo) + 'px');
+        });
+        ul.classList.add('is-al');
+      });
+    }
     function drawLinks() {
-      if (!listMode) hookStacks();
+      if (!listMode) { alignSides(); hookStacks(); }
       links.replaceChildren();
       links.classList.toggle('is-always', opts.dotted === 'always');
       if (opts.dotted === 'off' || listMode) return;
@@ -887,6 +1082,13 @@
     }
 
     /* details panel */
+    // A link to another site: new tab, and it says so to screen readers.
+    function outLink(href, text) {
+      const l = el('a', 'pko-out', text); l.href = safeLink(href);
+      if (/^https?:/i.test(l.getAttribute('href'))) { l.target = '_blank'; l.rel = 'noopener'; l.append(' ', el('span', 'pko-vh', W('opensNew'))); }
+      return l;
+    }
+    function annivNote(n) { return typeof anniv === 'function' && anniv(n) ? ' · ' + anniv(n).text : ''; }
     function linkTo(t) { const a = el('a', 'pko-link', nameOf(t) + (t.title && t.name ? ` (${t.title})` : '')); a.href = '#pko=' + encodeURIComponent(t.id); a.dataset.go = t.id; return a; }
     const joinLinks = list => list.flatMap((t, i) => i ? [document.createTextNode(', '), linkTo(t)] : [linkTo(t)]);
     function openPanel(id) {
@@ -921,15 +1123,21 @@
       if (n.description) body.push(el('p', null, n.description));
       const dl = el('dl', 'pko-dl');
       // Each row's dt and dd carry pko-r-<key> (pko-r-email, pko-r-directreports…), so a site can hide any row with CSS.
-      const row = (k, v, key) => { if (!v || (Array.isArray(v) && !v.length)) return; const c = key ? 'pko-r-' + key : null; dl.append(el('dt', c, k)); const dd = el('dd', c); if (typeof v === 'string') dd.textContent = v; else dd.append(...[].concat(v)); dl.append(dd); };
+      const row = (k, v, key) => { if (!v || (Array.isArray(v) && !v.length) || (key && opts.linesOff.has(key))) return; const c = key ? 'pko-r-' + key : null; dl.append(el('dt', c, k)); const dd = el('dd', c); if (typeof v === 'string') dd.textContent = v; else dd.append(...[].concat(v)); dl.append(dd); };
       const a = (href, text) => { const l = el('a', null, text); l.href = href; return l; };
+      const fmt = d => d.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       if (truthy(n.vacant) && !safeLink(n.link)) row(W('status'), W('openRole'), 'status');
       row(W('department'), n.department, 'department'); row(W('office'), n.office, 'office'); row(W('location'), n.location, 'location');
-      const sd = dateOf(n.start_date); if (sd && isSoon(n)) row(W('starts'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }), 'starts');
-      else if (sd) row(W('started'), sd.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + (isNew(n) ? ' · ' + W('newHire') : ''), 'started');
+      const sd = posDate(n); if (sd && isSoon(n)) row(W('starts'), fmt(sd), 'starts');
+      else if (sd) row(W('started'), fmt(sd) + (isNew(n) ? ' · ' + W('newHire') : ''), 'started');
+      const cd = dateOf(n.company_start_date); if (cd) row(W('joined'), fmt(cd) + annivNote(n), 'company');
       if (truthy(n.vacant) && safeLink(n.link)) { const j = a(safeLink(n.link), W('jobLink')); if (/^https?:/i.test(j.getAttribute('href'))) { j.target = '_blank'; j.rel = 'noopener'; } row(W('status'), [W('openRole') + ' · ', j], 'status'); }
       if (n.email) row(W('email'), a('mailto:' + n.email, n.email), 'email');
-      if (n.phone) row(W('phone'), a('tel:' + n.phone.replace(/[^\d+]/g, ''), n.phone), 'phone');
+      // Up to three phones, each with its own label (the row's, else the chart's default, else "Phone").
+      [['phone', 'phone_label'], ['phone2', 'phone2_label'], ['phone3', 'phone3_label']].forEach(([k, lk], i) => {
+        if (n[k]) row(n[lk] || opts.phoneLabels[i] || W('phone'), a('tel:' + n[k].replace(/[^\d+]/g, ''), n[k]), k);
+      });
+      if (safeLink(n.profile_url)) row(W('moreInfo'), outLink(n.profile_url, n.profile_label || opts.profileLabel || W('profileLink')), 'profile');
       if (n.boss) row(n._team ? W('reportsTo') : isHead(n.boss) ? W('partOf') : W('deputyTo'), linkTo(n.boss), n._team ? 'reportsto' : isHead(n.boss) ? 'partof' : 'deputyto'); else if (n.up) row(W('reportsTo'), linkTo(n.up), 'reportsto');
       row(W('alsoReportsTo'), joinLinks(split(n.also_reports_to).map(i => model.byId.get(i)).filter(Boolean)), 'alsoreportsto');
       const deps = n.deps.filter(x => !x._team), teams = n.deps.filter(x => x._team);
@@ -947,6 +1155,36 @@
       const lone = !focus && model.roots.length === 1 && model.roots[0] === ft;
       if (!opts.onPick && !lone && ft.id !== focus && (ft.side.length + ft.asst.length + ft.kids.length)) {
         const fb = el('button', 'btn btn-sm btn-outline-secondary pko-focusbtn', W('focusBranch')); fb.type = 'button'; fb.dataset.focus = ft.id; body.push(fb);
+      }
+      dBody.replaceChildren(...body);
+      if (!dlg.open) dlg.showModal();
+    }
+    // A department's details: its heading, description and "Other information", its page, who leads it, and who's in it.
+    function openUnit(id) {
+      const n = model.byId.get(id); if (!n || !dlg || !n.unit) return;
+      dlg.style.setProperty('--pko-a', accOf(n));
+      dHead.classList.remove('is-big');
+      const who = el('div', 'pko-dlg-who'), h = el('h3', null, n.unit); h.id = (root.id || 'pko') + '-name';
+      dlg.setAttribute('aria-labelledby', h.id); who.append(h);
+      const x = el('button', 'pko-x', '×'); x.type = 'button'; x.setAttribute('aria-label', W('close')); x.onclick = () => dlg.close();
+      const av = el('span', 'pko-av'); av.setAttribute('aria-hidden', 'true'); av.textContent = n.unit.split(/\s+/).map(t => t[0]).slice(0, 2).join('').toUpperCase();
+      dHead.replaceChildren(av, who, x);
+      const body = [];
+      if (n.description) body.push(el('p', null, n.description));
+      if (n.unit_info && !opts.linesOff.has('unitinfo')) { const d = el('div', 'pko-unitinfo pko-r-unitinfo'); d.append(safeHtml(n.unit_info)); if (d.childNodes.length) body.push(d); }
+      const dl = el('dl', 'pko-dl');
+      const row = (k, v, key) => { if (!v || (Array.isArray(v) && !v.length) || (key && opts.linesOff.has(key))) return; const c = 'pko-r-' + key; dl.append(el('dt', c, k)); const dd = el('dd', c); if (typeof v === 'string') dd.textContent = v; else dd.append(...[].concat(v)); dl.append(dd); };
+      if (safeLink(n.unit_url)) row(W('moreInfo'), outLink(n.unit_url, n.unit_url_label || opts.unitLinkLabel || W('unitLink')), 'unitlink');
+      if (!isHead(n)) row(W('leader'), linkTo(n), 'leader');
+      const deps = n.deps.filter(t => !t._team), teams = n.deps.filter(t => t._team);
+      if (deps.length) row(isHead(n) ? W('members') : deps.length > 1 ? W('deputies') : W('deputy'), joinLinks(deps), isHead(n) ? 'members' : 'deputies');
+      if (teams.length) row(W('teams'), joinLinks(teams), 'teams');
+      const direct = n.side.length + n.asst.length + n.kids.length; if (direct && opts.directCount !== false) row(W('directReports'), String(direct), 'directreports');
+      if (n.department) row(W('department'), n.department, 'department');
+      if (n.location) row(W('location'), n.location, 'location');
+      if (dl.children.length) body.push(dl);
+      if (!opts.onPick && !focus && (n.side.length + n.asst.length + n.kids.length) && !(model.roots.length === 1 && model.roots[0] === n)) {
+        const fb = el('button', 'btn btn-sm btn-outline-secondary pko-focusbtn', W('focusBranch')); fb.type = 'button'; fb.dataset.focus = n.id; body.push(fb);
       }
       dBody.replaceChildren(...body);
       if (!dlg.open) dlg.showModal();
@@ -976,6 +1214,8 @@
     view.addEventListener('click', e => {
       const tog = e.target.closest('.pko-tog');
       if (tog) { reel(tog.closest('.pko-node'), tog); return; }
+      const ub = e.target.closest('.pko-unitbtn');
+      if (ub) { select(ub.dataset.unit); if (opts.onPick) opts.onPick(ub.dataset.unit); else openUnit(ub.dataset.unit); return; }
       const p = e.target.closest('.pko-person'); if (!p) return;
       select(p.dataset.id);
       // The trail would rise behind the details panel, so it waits until the panel closes.
@@ -992,6 +1232,8 @@
       count.textContent = q ? (hits.length ? fill(W('found'), { n: hits.length }) : W('noOne')) : '';
       syncClear();
       clearTimeout(pingTimer);
+      if (on('words') && q.length >= 3 && wordList().includes(q)) { count.textContent = ''; secret(); return; }
+      clearTimeout(inkTimer); if (q.length >= 2 && !hits.length) inkTimer = setTimeout(octopus, 900);
       if (q.length >= 2 && hits.length) pingTimer = setTimeout(() => [...new Set(hits.map(cardEl).filter(Boolean))].slice(0, 30).forEach((c, i) => ping(c, i * 40)), 280);
     }
     const clearBtn = root.querySelector('.pko-clear');
@@ -1192,7 +1434,7 @@
     root.classList.add('is-ready');
     load(rows);
     return { load, fit, select, setMode, capture, words: W, getMode: () => mode, fx, focus: focusOn, getFocus: () => focus, legend: () => opts.legend || [], updated: () => dateOf(opts.updated), filtering: () => root.classList.contains('is-filtering'),
-      set: (k, v) => { opts[k] = k === 'legend' ? legendOf(v) : k === 'fxOff' ? fxOffOf(v) : v; if (k === 'fxOff') syncFx(); if (k === 'dotted') drawLinks(); if (k === 'updated') showUpdated(); }, getModel: () => model, getSelected: () => sel, center: id => { const n = model.byId.get(id); if (n) centerOn(cardEl(n)); } };
+      set: (k, v) => { opts[k] = k === 'legend' ? legendOf(v) : k === 'fxOff' ? fxOffOf(v) : k === 'months' ? monthsOf(v) : k === 'linesOff' ? new Set(v || []) : v; if (k === 'fxOff') { syncFx(); sharkWeek(); } if (k === 'months') season(); if (k === 'sharkStart') sharkWeek(); if (k === 'dotted') drawLinks(); if (k === 'updated') showUpdated(); }, getModel: () => model, getSelected: () => sel, center: id => { const n = model.byId.get(id); if (n) centerOn(cardEl(n)); } };
   }
 
   /* Auto-start any chart whose data is embedded as JSON (the Joomla module does this). */
@@ -1209,5 +1451,5 @@
   // The exporter is appended to this same file, so start after the whole file has run.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else Promise.resolve().then(auto);
 
-  w.PeckingOrder = { WORDS, DEPUTY_STYLES, FX, fxOffOf, legendOf, init, parse, parseCSV, parseJSON, toCSV, toJSON, build, COLS, inkFor, okColor, resetColors, rgbOf, AA, AAA, version: '1.0.3' };
+  w.PeckingOrder = { WORDS, DEPUTY_STYLES, FX, fxOffOf, MONTH_LOOKS, monthsOf, safeHtml, legendOf, init, parse, parseCSV, parseJSON, toCSV, toJSON, build, COLS, inkFor, okColor, resetColors, rgbOf, AA, AAA, version: '1.1.0' };
 })(window);

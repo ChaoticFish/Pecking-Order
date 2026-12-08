@@ -130,14 +130,14 @@
           <div class="cf-card">
             <p class="cf-label">Privacy</p>
             <h3>Details by access level</h3>
-            <p>Choose who sees contact details, offices, photos and the rest. Hidden fields are removed before the page is sent, and one click locks the file's folder.</p>
+            <p>Choose who sees contact details, offices, photos and the rest, line by line in the details panel. Hidden lines are removed before the page is sent, and one click locks the file's folder.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
           <div class="cf-card">
             <p class="cf-label">Finding people</p>
             <h3>Search, filter, focus</h3>
-            <p>Search with jump-to, filters by department, location and role, a color key, branch focus with a trail back, and links straight to a person.</p>
+            <p>Search with jump-to, filters by department, location and role, a color key, branch focus with a trail back, and links straight to a person. Click a department's name for its own details and links.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -158,7 +158,7 @@
           <div class="cf-card">
             <p class="cf-label">Up to date</p>
             <h3>New faces, open roles</h3>
-            <p>New and Starting soon tags from a start date, Help wanted on open roles with a link to the posting, and the date the file last changed.</p>
+            <p>New and Starting soon tags from a position start date, optional work anniversaries, Help wanted on open roles with a link to the posting, and the date the file last changed.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -188,7 +188,7 @@
       <div class="row g-4 g-lg-5">
         <div class="col-lg-6">
           <h3 class="cf-h3">Sparkle (the default)</h3>
-          <p class="cf-small">Cards swim in from the middle as a school. Search hits ping like sonar. Bubbles rise up the chain of command when you click someone. Folding a branch reels it in, and opening it casts it back out. Deeper teams sit in deeper water, and a rooster keeps an eye on the top of the pecking order. Boss not a fan of the rooster? Each effect has its own switch.</p>
+          <p class="cf-small">Cards swim in from the middle as a school. Search hits ping like sonar. Bubbles rise up the chain of command when you click someone. Folding a branch reels it in, and opening it casts it back out. Deeper teams sit in deeper water, and a rooster keeps an eye on the top of the pecking order. Each month has its own look, from snow to Pride, and a few more surprises are hidden for whoever goes looking. Shark Week included. Boss not a fan of the rooster? Each effect has its own switch.</p>
         </div>
         <div class="col-lg-6">
           <h3 class="cf-h3">Sad mode</h3>
@@ -209,11 +209,11 @@
           <dl class="cf-specs">
             <div><dt>Works with</dt><dd>Joomla 5 and Joomla 6, PHP 8.2 or later, any template. It uses the Bootstrap classes Joomla templates already load. New versions arrive through Joomla's own Update screen.</dd></div>
             <div><dt>Data</dt><dd>One CSV or JSON file from the Media Manager or any folder on your site (Browse opens the full Media Manager), flat or nested. Read once and cached until the file changes. Up to 5,000 people.</dd></div>
-            <div><dt>Weight</dt><dd>One deferred script, about 72 KB (27 KB gzipped), and one stylesheet, about 6 KB gzipped. No outside libraries, fonts or services.</dd></div>
+            <div><dt>Weight</dt><dd>One deferred script, about 88 KB (32 KB gzipped), and one stylesheet, about 7 KB gzipped. No outside libraries, fonts or services.</dd></div>
             <div><dt>Privacy</dt><dd>Fields are shown by Joomla access level and stripped on the server. Columns the chart doesn't use are never sent. No cookies or tracking; Sparkle or Sad is remembered in the visitor's own browser.</dd></div>
             <div><dt>Accessibility</dt><dd>WCAG AA text contrast on any card color, real buttons and links, visible focus, arrow-key navigation, reduced motion honored, and a nested list without JavaScript.</dd></div>
             <div><dt>Exports</dt><dd>SVG, PNG and vector PDF built in the browser, Letter or A4, with a title and the file's date. Only what that visitor can see.</dd></div>
-            <div><dt>Columns</dt><dd><code class="text-white">id, parent, name, title</code> to start. Then deputies, placement, roles, contact details, photo, colors, start date, job link, CSS class, and more, all optional.</dd></div>
+            <div><dt>Columns</dt><dd><code class="text-white">id, parent, name, title</code> to start. Then deputies, placement, roles, contact details with up to three phones, photo, colors, start dates, profile and department links, CSS class, and more, all optional.</dd></div>
             <div><dt>Studio</dt><dd>One HTML file, no install, works offline. Opens and saves CSV or JSON, and is included in the module package.</dd></div>
           </dl>
         </div>
@@ -262,17 +262,32 @@
 
       <article class="cf-log cf-log--current">
         <header class="cf-log-head">
-          <h3 class="cf-h3">1.0.3</h3>
+          <h3 class="cf-h3">1.1.0</h3>
           <span class="cf-label">Stable · December 2026</span>
         </header>
+        <ul>
+          <li><strong>Every details line by access level:</strong> Reports to, email, phones, office and the rest can each be shown to an access level or hidden. Hidden lines are never sent to the browser.</li>
+          <li><strong>Department details:</strong> click a department's name for its leader, people, a link and a short "Other information" note.</li>
+          <li><strong>Links out:</strong> a profile link on each person and a link on each department, opening in a new tab.</li>
+          <li><strong>Up to three phones,</strong> labeled Mobile, Desk or whatever you like, chart-wide or per person.</li>
+          <li><strong>Two start dates:</strong> one for the position (New and Starting soon) and one for the company (Joined, and optional work anniversaries).</li>
+          <li><strong>Straighter lines:</strong> no more hairline gap in the horizontal line, and side cards meet their leader at the middle.</li>
+          <li><strong>The drag hint</strong> can sit above the chart, below it, or not at all.</li>
+          <li><strong>More to find:</strong> a look for every month (Pride in June is a switch away), Shark Week, a few hidden words, and the Konami code now works with Enter in place of B A.</li>
+          <li>A selected person's title in the list view now passes contrast. Studio knows all the new fields.</li>
+        </ul>
+      </article>
+
+      <h3 class="cf-h3 mt-5 mb-3">Earlier releases</h3>
+
+      <details class="cf-log">
+        <summary class="cf-log-head"><span class="cf-h3">1.0.3</span><span class="cf-label">Tidy-up</span></summary>
         <ul>
           <li><strong>Direct reports, your call:</strong> a switch turns off the Direct reports line in the details panel.</li>
           <li><strong>Every details line has its own class,</strong> so you can hide any of them with one line of CSS.</li>
           <li><strong>Solid open roles:</strong> lines no longer show through Help wanted cards, on screen or in exports.</li>
         </ul>
-      </article>
-
-      <h3 class="cf-h3 mt-5 mb-3">Earlier releases</h3>
+      </details>
 
       <details class="cf-log">
         <summary class="cf-log-head"><span class="cf-h3">1.0.2</span><span class="cf-label">Teams</span></summary>

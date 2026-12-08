@@ -7,7 +7,10 @@ An interactive org chart for Joomla, built from a CSV or JSON file. By [Chaotic 
 - Staff cards beside a boss, assistant cards on the trunk, normal cards below
 - Vacancies, dotted-line managers (drawn as dotted lines), photos, per-card accent colors
 - Sparkle (on by default, with a whole sparkle pack, each effect switchable) or Sad mode; reduced-motion devices get no motion either way
-- New-hire tags (`start_date`) and Help wanted tags with job links on open roles (`link`)
+- New-hire tags (`position_start_date`) and Help wanted tags with job links on open roles (`link`)
+- Department details: click a unit's heading for its description, *Other information* (simple HTML) and an outside link
+- Up to three labeled phone numbers, a link to each person elsewhere, and who sees each line of the details panel
+- Easter eggs, each with its own switch: hidden words, the rooster, idle swimmers, an octopus, bubbles, Shark Week, work anniversaries and a look for each month
 - **Managers** (users who can manage modules, logged in on the site itself, not just the administrator) see problems and setup notes; visitors never do.
 - An indented list on narrow screens, and a plain list for visitors without JavaScript
 - Filters, a color key, branch focus with a trail back up, three deputy styles, and a left-to-right layout
@@ -63,7 +66,13 @@ Three ways, and they all produce the same format:
 | `accent` | Card color, e.g. `#7b4fd6`. Deputies use their leader's. |
 | `width` | Card width in px (120 to 900). Empty uses the **Card width** setting. Handy for a wide unit card. |
 | `background` | Card background: hex, `rgb()`/`rgba()`, `hsl()`, a color name, or `var(--name)` (works when your template defines it; used as typed, optionally `var(--name, fallback)`). Text color is picked automatically to pass WCAG AA, measured against what the card really looks like. |
-| `start_date` | When someone started, as year-month-day (`2026-11-05`). Recent starters get a **New** tag and future starters a **Starting soon** tag (Look → New-hire tag for). |
+| `position_start_date` | When someone started in this position, as year-month-day (`2026-11-05`). Recent starters get a **New** tag and future starters a **Starting soon** tag (Look → New-hire tag for). `start_date` (its name before 1.1.0) still works. |
+| `company_start_date` | When someone joined the organization (shown as *Joined*). Work anniversaries can count from it. |
+| `phone2`, `phone3` | A second and third phone number. |
+| `phone_label`, `phone2_label`, `phone3_label` | The label for each number (*Mobile*, *Home*, *Green line*…). Empty uses the module's default (Details panel tab). |
+| `profile_url`, `profile_label` | A link to this person on another site (a larger org chart, a staff directory), shown in their details and opening in a new tab. A web address or site path. |
+| `unit_url`, `unit_url_label` | On a unit's leader: a link to the department elsewhere, shown in the department's details. |
+| `unit_info` | On a unit's leader: the department's *Other information*, shown when someone clicks the unit's heading. Simple HTML only: `<p>`, `<br>`, `<strong>`, `<em>`, `<u>`, `<ul>`/`<ol>`/`<li>` and links (http, https, mailto, tel or site paths). Everything else is removed on the server and again in the browser. |
 | `link` | On an open role: the job posting's address (web address, `mailto:` or site path). Adds a **Help wanted** tag and a "See the job posting" link in the details. |
 | `class` | Your own CSS class names for the card (space-separated), to style in your template. Names starting `pko-` or `is-` are ignored. Exports pick up your styling too. |
 | `color` | Your own text color for a card with a `background`. Used only if it passes AA (4.5:1); otherwise the automatic color is used and the problem list says so. |
@@ -129,7 +138,23 @@ Missing `parent` or `deputy_of` (the card goes to the top), reporting loops (bro
 Studio's **Look** tab previews these and prints the matching values.
 
 **Controls**
-- Search box, zoom buttons, Sparkle/Sad switch, filters, List view button, 'Updated' line, help line: each can be shown or hidden.
+- Search box, zoom buttons, Sparkle/Sad switch, filters, List view button, 'Updated' line, help line: each can be shown or hidden. The help line (drag to move, zoom…) can go above or below the chart.
+
+**Details panel**
+- **Who sees each line** of the details panel: an access level (default Public) or Hidden, line by line: Status, Department, Office, Location, Email, Phone 1–3, Started, Joined, the person's outside link, Reports to, Deputy to, Part of, Also reports to, Deputies, Members, Teams, Direct reports, Led by, the department's Other information and outside link, and Link here. Lines that come from your file (Department, Office, Location, Email, the phones, the dates, the outside links and Other information) are never sent to visitors below the level, so they also leave the filters, tags and search. The Privacy tab still applies on top. *Direct reports count in details* (Module tab) still turns that line off for everyone.
+- **Labels:** default wording for Phone 1–3 and the two outside links; a row's own label wins.
+
+**Easter eggs** (Sparkle mode only; reduced motion and Sad mode turn them off; never in exports)
+- **Hidden words:** typing one of the words (comma-separated, default `fishie, peck`) anywhere on the page, or in the chart's search box, sets off a surprise.
+- **Click the rooster:** it hops, crows on the third click and lies down after the seventh.
+- **Idle swimmers:** after 40 seconds with nobody touching the chart, a fish swims past; every third time, a shark follows.
+- **Octopus:** a search that finds nobody gets inked.
+- **Double-click bubbles:** double-click empty water.
+- **Shark Week:** seven days a year, from *Shark Week starts* (MM-DD; empty = the last Sunday of July): a shark cruises past now and then, fins show behind some cards, and the Konami school is all sharks.
+- **Work anniversaries** (off by default): on the day, the card gets a *3 years today* tag and the details say so. Counts from the start date with the company or in the position.
+- **Month looks:** one choice per month, with Off for each: January frost, February hearts, March clovers, April rain, May blossoms, June sun glints or Pride, July and August sun glints or more bubbles, September leaves, October jack-o'-lanterns or bats, November leaves, December snow.
+
+**Firefox:** with *Search for text when you start typing* on (Firefox Settings → General → Browsing), letters go to Firefox's find bar, not the page. The Konami code also works with Enter in place of B A, and hidden words work in the chart's search box.
 
 **Export**
 - **Export button for:** an access level (default Public), or Hidden.
@@ -143,8 +168,8 @@ Studio's **Look** tab previews these and prints the matching values.
 
 | Type | Fields | Default |
 |---|---|---|
-| Organization | roles, department, description, start_date, link | Public |
-| Contact | email, phone (email is a `mailto:` link) | Registered |
+| Organization | roles, department, description, position_start_date, company_start_date, link, profile_url, unit_url, unit_info | Public |
+| Contact | email, phone, phone2, phone3 and their labels (email is a `mailto:` link) | Registered |
 | Place | office, location | Registered |
 | Photo | photo | Public |
 
@@ -249,7 +274,7 @@ The source lives outside the package: `src/` holds the renderer, Studio and the 
 
 ## Hiding a line in the details panel
 
-Every line in the details panel has its own class on both its label (`dt`) and value (`dd`): `pko-r-status`, `pko-r-department`, `pko-r-office`, `pko-r-location`, `pko-r-starts`, `pko-r-started`, `pko-r-email`, `pko-r-phone`, `pko-r-reportsto`, `pko-r-deputyto`, `pko-r-partof`, `pko-r-alsoreportsto`, `pko-r-deputies`, `pko-r-members`, `pko-r-teams`, `pko-r-directreports` and `pko-r-link`. To hide one, add it to your template's CSS:
+Use the **Details panel** tab first: it decides who sees each line, and keeps data from your file off the page for visitors who can't see it. For a purely visual tweak, every line also has its own class on both its label (`dt`) and value (`dd`): `pko-r-status`, `pko-r-department`, `pko-r-office`, `pko-r-location`, `pko-r-starts`, `pko-r-started`, `pko-r-company`, `pko-r-email`, `pko-r-phone`, `pko-r-phone2`, `pko-r-phone3`, `pko-r-profile`, `pko-r-reportsto`, `pko-r-deputyto`, `pko-r-partof`, `pko-r-alsoreportsto`, `pko-r-deputies`, `pko-r-members`, `pko-r-teams`, `pko-r-directreports`, `pko-r-leader`, `pko-r-unitlink`, `pko-r-unitinfo` and `pko-r-link`. To hide one with CSS:
 
 ```css
 .pko-dlg .pko-r-office{display:none}
@@ -257,7 +282,7 @@ Every line in the details panel has its own class on both its label (`dt`) and v
 
 To hide a field everywhere, not just in the panel, use the Privacy tab instead: hidden fields are never sent to the browser.
 
-## Known limits (1.0.3)
+## Known limits (1.1.0)
 
 - Reports under staff or assistant cards are only drawn when you focus on that person (Studio's Go to picker still reaches them). Staff cards beside a staff card (an Executive Staff box to the right of a Chief of Staff) are drawn.
 - A team can't sit inside another team, and only one level of people shows inside a card: someone whose `deputy_of` is a deputy (not a team) isn't drawn inside the card.
@@ -269,3 +294,6 @@ To hide a field everywhere, not just in the panel, use the Privacy tab instead: 
 - Studio's own interface is English; the chart's text can be translated (see *Translating*).
 - **Lock this folder** writes an Apache `.htaccess`; nginx hosts need a rule from the host.
 - Data from Joomla custom fields is planned as a second source.
+- Hiding a line that comes from your file also takes that field out of filters, tags and search for those visitors (it isn't sent at all).
+- A side card that's taller below its line than the card it hangs from can't move up, so its line meets the leader's card at the side card's middle rather than the leader's (still straight; a step only when the two don't overlap at all).
+- Month looks and Shark Week use the visitor's own date.

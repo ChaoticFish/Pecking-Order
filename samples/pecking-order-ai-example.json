@@ -5,7 +5,11 @@
   "name": "Jordan Avery",
   "title": "Director",
   "description": "Sets direction for the office.",
-  "columns": "2"
+  "columns": "2",
+  "phone": "555-0100",
+  "phone2": "555-0199",
+  "phone2_label": "Mobile",
+  "unit_info": "<p>Front office open 8:00\u20134:30.</p>"
  },
  {
   "id": "office-dep1",

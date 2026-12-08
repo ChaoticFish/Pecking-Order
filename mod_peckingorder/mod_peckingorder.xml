@@ -2,12 +2,12 @@
 <extension type="module" client="site" method="upgrade">
     <name>mod_peckingorder</name>
     <author>Chaotic Fish Design</author>
-    <creationDate>2026-12-02</creationDate>
+    <creationDate>2026-12-08</creationDate>
     <copyright>(C) 2026 Chaotic Fish Design</copyright>
     <license>GNU General Public License version 2 or later</license>
     <authorEmail>weirdideas@chaoticfishdesign.com</authorEmail>
     <authorUrl>https://chaoticfishdesign.com</authorUrl>
-    <version>1.0.3</version>
+    <version>1.1.0</version>
     <description>MOD_PECKINGORDER_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>
     <namespace path="src">ChaoticFishDesign\Module\PeckingOrder</namespace>
@@ -166,6 +166,174 @@
                     <option value="1">JYES</option>
                 </field>
             </fieldset>
+            <fieldset name="details" label="MOD_PECKINGORDER_FIELDSET_DETAILS">
+                <field name="lines_note" type="note" description="MOD_PECKINGORDER_LINES_NOTE" />
+                <field name="line_status" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_STATUS">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_department" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_DEPARTMENT">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_office" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_OFFICE">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_location" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_LOCATION">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_email" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_EMAIL">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_phone" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_PHONE">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_phone2" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_PHONE2">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_phone3" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_PHONE3">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_started" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_STARTED">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_company" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_COMPANY">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_profile" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_PROFILE">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_reportsto" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_REPORTSTO">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_deputyto" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_DEPUTYTO">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_partof" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_PARTOF">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_alsoreportsto" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_ALSOREPORTSTO">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_deputies" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_DEPUTIES">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_members" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_MEMBERS">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_teams" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_TEAMS">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_directreports" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_DIRECTREPORTS" showon="direct_count:1">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_leader" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_LEADER">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_unitinfo" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_UNITINFO">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_unitlink" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_UNITLINK">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="line_link" type="accesslevel" default="1" label="MOD_PECKINGORDER_LINE_LINK">
+                    <option value="-1">MOD_PECKINGORDER_VIS_HIDDEN</option>
+                </field>
+                <field name="labels_note" type="note" label="MOD_PECKINGORDER_LABELS" description="MOD_PECKINGORDER_LABELS_DESC" />
+                <field name="phone_label_1" type="text" filter="string" maxlength="40" label="MOD_PECKINGORDER_PHONE_LABEL_1" hint="MOD_PECKINGORDER_W_PHONE" />
+                <field name="phone_label_2" type="text" filter="string" maxlength="40" label="MOD_PECKINGORDER_PHONE_LABEL_2" hint="MOD_PECKINGORDER_W_PHONE2" />
+                <field name="phone_label_3" type="text" filter="string" maxlength="40" label="MOD_PECKINGORDER_PHONE_LABEL_3" hint="MOD_PECKINGORDER_W_PHONE3" />
+                <field name="profile_label" type="text" filter="string" maxlength="60" label="MOD_PECKINGORDER_PROFILE_LABEL" hint="MOD_PECKINGORDER_W_PROFILE_LINK" />
+                <field name="unit_link_label" type="text" filter="string" maxlength="60" label="MOD_PECKINGORDER_UNIT_LINK_LABEL" hint="MOD_PECKINGORDER_W_UNIT_LINK" />
+            </fieldset>
+            <fieldset name="fun" label="MOD_PECKINGORDER_FIELDSET_FUN">
+                <field name="fun_note" type="note" description="MOD_PECKINGORDER_FUN_NOTE" />
+                <field name="fx_words" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_WORDS" description="MOD_PECKINGORDER_FX_WORDS_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="egg_words" type="text" filter="string" maxlength="300" default="fishie, peck" label="MOD_PECKINGORDER_EGG_WORDS" description="MOD_PECKINGORDER_EGG_WORDS_DESC" showon="fx_words:1" />
+                <field name="fx_roosterclick" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_ROOSTERCLICK" description="MOD_PECKINGORDER_FX_ROOSTERCLICK_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="fx_idle" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_IDLE" description="MOD_PECKINGORDER_FX_IDLE_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="fx_octopus" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_OCTOPUS" description="MOD_PECKINGORDER_FX_OCTOPUS_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="fx_bubbles" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_BUBBLES" description="MOD_PECKINGORDER_FX_BUBBLES_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="fx_sharkweek" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_FX_SHARKWEEK" description="MOD_PECKINGORDER_FX_SHARKWEEK_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="shark_start" type="text" filter="string" maxlength="5" hint="MM-DD" label="MOD_PECKINGORDER_SHARK_START" description="MOD_PECKINGORDER_SHARK_START_DESC" showon="fx_sharkweek:1" />
+                <field name="fx_anniversary" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="MOD_PECKINGORDER_FX_ANNIVERSARY" description="MOD_PECKINGORDER_FX_ANNIVERSARY_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="anniv_date" type="list" default="company" label="MOD_PECKINGORDER_ANNIV_DATE" showon="fx_anniversary:1">
+                    <option value="company">MOD_PECKINGORDER_ANNIV_COMPANY</option>
+                    <option value="position">MOD_PECKINGORDER_ANNIV_POSITION</option>
+                </field>
+                <field name="months_note" type="note" label="MOD_PECKINGORDER_MONTHS" description="MOD_PECKINGORDER_MONTHS_DESC" />
+                <field name="month_1" type="radio" layout="joomla.form.field.radio.buttons" default="frost" label="MOD_PECKINGORDER_MONTH_1">
+                    <option value="frost">MOD_PECKINGORDER_LOOK_FROST</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_2" type="radio" layout="joomla.form.field.radio.buttons" default="hearts" label="MOD_PECKINGORDER_MONTH_2">
+                    <option value="hearts">MOD_PECKINGORDER_LOOK_HEARTS</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_3" type="radio" layout="joomla.form.field.radio.buttons" default="clovers" label="MOD_PECKINGORDER_MONTH_3">
+                    <option value="clovers">MOD_PECKINGORDER_LOOK_CLOVERS</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_4" type="radio" layout="joomla.form.field.radio.buttons" default="rain" label="MOD_PECKINGORDER_MONTH_4">
+                    <option value="rain">MOD_PECKINGORDER_LOOK_RAIN</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_5" type="radio" layout="joomla.form.field.radio.buttons" default="blossoms" label="MOD_PECKINGORDER_MONTH_5">
+                    <option value="blossoms">MOD_PECKINGORDER_LOOK_BLOSSOMS</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_6" type="radio" layout="joomla.form.field.radio.buttons" default="sun" label="MOD_PECKINGORDER_MONTH_6">
+                    <option value="sun">MOD_PECKINGORDER_LOOK_SUN</option>
+                    <option value="pride">MOD_PECKINGORDER_LOOK_PRIDE</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_7" type="radio" layout="joomla.form.field.radio.buttons" default="sun" label="MOD_PECKINGORDER_MONTH_7">
+                    <option value="sun">MOD_PECKINGORDER_LOOK_SUN</option>
+                    <option value="bubbles">MOD_PECKINGORDER_LOOK_BUBBLES</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_8" type="radio" layout="joomla.form.field.radio.buttons" default="sun" label="MOD_PECKINGORDER_MONTH_8">
+                    <option value="sun">MOD_PECKINGORDER_LOOK_SUN</option>
+                    <option value="bubbles">MOD_PECKINGORDER_LOOK_BUBBLES</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_9" type="radio" layout="joomla.form.field.radio.buttons" default="leaves" label="MOD_PECKINGORDER_MONTH_9">
+                    <option value="leaves">MOD_PECKINGORDER_LOOK_LEAVES</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_10" type="radio" layout="joomla.form.field.radio.buttons" default="lanterns" label="MOD_PECKINGORDER_MONTH_10">
+                    <option value="lanterns">MOD_PECKINGORDER_LOOK_LANTERNS</option>
+                    <option value="bats">MOD_PECKINGORDER_LOOK_BATS</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_11" type="radio" layout="joomla.form.field.radio.buttons" default="leaves" label="MOD_PECKINGORDER_MONTH_11">
+                    <option value="leaves">MOD_PECKINGORDER_LOOK_LEAVES</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+                <field name="month_12" type="radio" layout="joomla.form.field.radio.buttons" default="snow" label="MOD_PECKINGORDER_MONTH_12">
+                    <option value="snow">MOD_PECKINGORDER_LOOK_SNOW</option>
+                    <option value="off">MOD_PECKINGORDER_LOOK_OFF</option>
+                </field>
+            </fieldset>
             <fieldset name="controls" label="MOD_PECKINGORDER_FIELDSET_CONTROLS">
                 <field name="show_search" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_SHOW_SEARCH">
                     <option value="0">JHIDE</option>
@@ -194,6 +362,10 @@
                 <field name="show_help" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="MOD_PECKINGORDER_SHOW_HELP">
                     <option value="0">JHIDE</option>
                     <option value="1">JSHOW</option>
+                </field>
+                <field name="help_pos" type="list" default="bottom" label="MOD_PECKINGORDER_HELP_POS" showon="show_help:1">
+                    <option value="bottom">MOD_PECKINGORDER_HELP_POS_BOTTOM</option>
+                    <option value="top">MOD_PECKINGORDER_HELP_POS_TOP</option>
                 </field>
             </fieldset>
             <fieldset name="export" label="MOD_PECKINGORDER_FIELDSET_EXPORT">

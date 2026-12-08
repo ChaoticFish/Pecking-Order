@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0 (2026-12-08)
+
+From testers' feedback.
+
+- New: **department details.** Click a unit's heading for its description, *Other information* (`unit_info`, simple HTML, cleaned on the server and in the browser), an outside link (`unit_url`, `unit_url_label`), who leads it, its deputies, teams and direct reports.
+- New: **who sees each line of the details panel** (new Details panel tab): an access level or Hidden per line, including *Reports to*. Lines that come from the file are never sent to visitors below the level.
+- New: **three phones with labels** (`phone2`, `phone3`, `phone_label`, `phone2_label`, `phone3_label`; default labels on the Details panel tab).
+- New: **outside links** for people (`profile_url`, `profile_label`) and departments.
+- New: **two dates.** `position_start_date` drives the New and Starting soon tags (`start_date` still works); `company_start_date` shows as *Joined*.
+- New: **the help line** (drag to move, zoom…) can go above or below the chart.
+- New: **Easter eggs**, each with a switch on the new Easter eggs tab: hidden words (your own list), clicking the rooster, idle swimmers (a fish, and now and then a shark), an octopus for searches that find nobody, double-click bubbles, Shark Week (from the last Sunday of July, or a date you set), work anniversaries (off by default) and a look for each month, including Pride as a choice in June.
+- Changed: the Konami code also works with ↑↑↓↓←→←→ Enter, and hidden words work in the search box, for Firefox users with find-as-you-type on.
+- Fixed: a hairline gap in the line across a row of reports, where two cards' halves met.
+- Fixed: a staff card's line no longer makes an L up to the top of the card it hangs from. A single staff card lines up with that card's middle when it can, and the line runs straight across; a step is left only when the two cards don't overlap.
+- Fixed: a selected person's title was a shade under WCAG AA contrast on the selection tint (found by axe in list view).
+- Studio: fields for the new columns (a Department section; phones, labels and outside link under Contact), the Easter eggs and month looks on the Look tab, and HR exports map Hire date to `company_start_date` and Start date to `position_start_date`.
+
 ## 1.0.3 (2026-12-02)
 
 - New: **Direct reports count in details** (Module tab, on by default) turns off the *Direct reports* line in the details panel. Studio's Look tab has the same setting.

@@ -51,6 +51,17 @@ $expName = trim(preg_replace('/[^\w.-]+/', '-', (string) $params->get('export_na
 $dir     = $params->get('direction', 'down') === 'right' ? 'right' : 'down';
 $depSty  = \in_array($params->get('deputy_style', 'inside'), ['inside', 'beside', 'stem'], true) ? $params->get('deputy_style', 'inside') : 'inside';
 $legend  = trim((string) $params->get('legend', ''));
+// Where the "drag to move" help line goes: top, bottom or off (show_help = No from before 1.1.0 means off).
+$helpPos = \in_array($params->get('help_pos', ''), ['top', 'bottom', 'off'], true) ? $params->get('help_pos') : ($show('show_help') ? 'bottom' : 'off');
+$labelOf = static fn ($key, $def) => trim((string) $params->get($key, '')) !== '' ? trim((string) $params->get($key, '')) : Text::_($def);
+// Month looks: one per month, January first; anything unknown falls back to that month's first look.
+$monthLooks = [['frost'], ['hearts'], ['clovers'], ['rain'], ['blossoms'], ['sun', 'pride'], ['sun', 'bubbles'], ['sun', 'bubbles'], ['leaves'], ['lanterns', 'bats'], ['leaves'], ['snow']];
+$months     = implode(',', array_map(static function ($i) use ($params, $monthLooks) {
+    $v = (string) $params->get('month_' . ($i + 1), $monthLooks[$i][0]);
+
+    return $v === 'off' || \in_array($v, $monthLooks[$i], true) ? $v : $monthLooks[$i][0];
+}, range(0, 11)));
+$sharkAt = preg_match('/^\d{1,2}-\d{1,2}$/', trim((string) $params->get('shark_start', ''))) ? trim((string) $params->get('shark_start', '')) : '';
 $dotted = \in_array($params->get('dotted_lines', 'hover'), ['hover', 'always', 'off'], true) ? $params->get('dotted_lines', 'hover') : 'hover';
 
 $item = static function (array $row, bool $dep = false) use ($e): string {
@@ -106,7 +117,10 @@ $list = static function (array $nodes) use (&$list, $item, $e): string {
     data-unit-desc="<?php echo $show('unit_desc') ? '1' : '0'; ?>" data-direct-count="<?php echo $show('direct_count') ? '1' : '0'; ?>" data-show-errors="<?php echo $errors; ?>" data-list-at="<?php echo $listAt; ?>" data-dotted="<?php echo $dotted; ?>" data-start-depth="<?php echo $depth; ?>" data-wrap-at="<?php echo $wrapAt; ?>" data-card-bg="<?php echo $e($cardBg); ?>" data-card-color="<?php echo $e($cardColor); ?>"
     data-export="<?php echo $export ? '1' : '0'; ?>" data-export-title="<?php echo $e(trim((string) $params->get('export_title', ''))); ?>" data-export-date="<?php echo (int) $params->get('export_date', 1) === 1 ? '1' : '0'; ?>" data-export-name="<?php echo $e($expName); ?>" data-page="<?php echo $page; ?>" data-orient="<?php echo $e($orient); ?>"
     data-dir="<?php echo $dir; ?>" data-deputy-style="<?php echo $e($depSty); ?>" data-filters="<?php echo $show('show_filters') ? '1' : '0'; ?>" data-legend="<?php echo $e($legend); ?>" data-new-days="<?php echo max(0, min(730, (int) $params->get('new_days', 90))); ?>"
-    data-fx-off="<?php echo $e(implode(',', array_filter(['school', 'swim', 'ping', 'trail', 'reel', 'depth', 'rooster', 'konami', 'tags'], static fn ($k) => (int) $params->get('fx_' . $k, 1) === 0))); ?>"
+    data-fx-off="<?php echo $e(implode(',', array_filter(['school', 'swim', 'ping', 'trail', 'reel', 'depth', 'rooster', 'konami', 'tags', 'words', 'roosterclick', 'idle', 'octopus', 'bubbles', 'sharkweek', 'anniversary'], static fn ($k) => (int) $params->get('fx_' . $k, $k === 'anniversary' ? 0 : 1) === 0))); ?>"
+    data-words="<?php echo $e(trim((string) $params->get('egg_words', 'fishie, peck'))); ?>" data-months="<?php echo $e($months); ?>" data-shark-start="<?php echo $e($sharkAt); ?>" data-anniv="<?php echo $params->get('anniv_date', 'company') === 'position' ? 'position' : 'company'; ?>"
+    data-lines-off="<?php echo $e(implode(',', $chart['linesOff'] ?? [])); ?>" data-phone-label1="<?php echo $e($labelOf('phone_label_1', 'MOD_PECKINGORDER_W_PHONE')); ?>" data-phone-label2="<?php echo $e($labelOf('phone_label_2', 'MOD_PECKINGORDER_W_PHONE2')); ?>" data-phone-label3="<?php echo $e($labelOf('phone_label_3', 'MOD_PECKINGORDER_W_PHONE3')); ?>"
+    data-profile-label="<?php echo $e($labelOf('profile_label', 'MOD_PECKINGORDER_W_PROFILE_LINK')); ?>" data-unit-link-label="<?php echo $e($labelOf('unit_link_label', 'MOD_PECKINGORDER_W_UNIT_LINK')); ?>"
     data-updated="<?php echo $e($chart['updated'] ?? ''); ?>" data-show-updated="<?php echo $show('show_updated') ? '1' : '0'; ?>" data-list-toggle="<?php echo $show('show_list_toggle') ? '1' : '0'; ?>"
     style="<?php echo $e($chart['vars']); ?>">
     <?php if ($chart['error']) : ?>
@@ -133,8 +147,11 @@ $list = static function (array $nodes) use (&$list, $item, $e): string {
             <p class="pko-sadnote" hidden></p>
         <?php endif; ?>
         <ul class="pko-errs" hidden></ul>
+        <?php if ($helpPos === 'top') : ?>
+            <p class="pko-help is-top"><?php echo $e(Text::_('MOD_PECKINGORDER_HELP')); ?></p>
+        <?php endif; ?>
         <div class="pko-view"><div class="pko-stage"><ul class="pko-tree"></ul></div></div>
-        <?php if ($show('show_help')) : ?>
+        <?php if ($helpPos === 'bottom') : ?>
             <p class="pko-help"><?php echo $e(Text::_('MOD_PECKINGORDER_HELP')); ?></p>
         <?php endif; ?>
         <dialog class="pko-dlg">
@@ -155,7 +172,9 @@ $list = static function (array $nodes) use (&$list, $item, $e): string {
                 'allRoles' => 'W_ALL_ROLES', 'openRoles' => 'W_OPEN_ROLES', 'clearFilters' => 'W_CLEAR_FILTERS', 'filterCount' => 'W_FILTER_COUNT', 'filterNone' => 'W_FILTER_NONE',
                 'legend' => 'W_LEGEND', 'wholeChart' => 'W_WHOLE_CHART', 'focusBranch' => 'W_FOCUS_BRANCH', 'crumbs' => 'W_CRUMBS',
                 'newHire' => 'W_NEW_HIRE', 'started' => 'W_STARTED', 'helpWanted' => 'W_HELP_WANTED', 'jobLink' => 'W_JOB_LINK', 'konami' => 'W_KONAMI', 'konamiSad' => 'W_KONAMI_SAD',
-                'soon' => 'W_SOON', 'starts' => 'W_STARTS', 'updated' => 'W_UPDATED', 'listView' => 'W_LIST_VIEW'] as $k => $key) {
+                'soon' => 'W_SOON', 'starts' => 'W_STARTS', 'updated' => 'W_UPDATED', 'listView' => 'W_LIST_VIEW',
+                'leader' => 'W_LEADER', 'joined' => 'W_JOINED', 'moreInfo' => 'W_MORE_INFO', 'profileLink' => 'W_PROFILE_LINK', 'unitLink' => 'W_UNIT_LINK', 'opensNew' => 'W_OPENS_NEW', 'unitDetails' => 'W_UNIT_DETAILS',
+                'crow' => 'W_CROW', 'roosterTired' => 'W_ROOSTER_TIRED', 'secret' => 'W_SECRET', 'inked' => 'W_INKED', 'sharkWeek' => 'W_SHARK_WEEK', 'anniv' => 'W_ANNIV', 'anniv1' => 'W_ANNIV_1'] as $k => $key) {
                 $words[$k] = Text::_('MOD_PECKINGORDER_' . $key);
             }
             $words['sad'] = array_values(array_filter(array_map(

@@ -1,4 +1,4 @@
-# Pecking Order 1.0.3: test checklist
+# Pecking Order 1.1.0: test checklist
 
 The full pass: every section below, newest first, on Joomla 5 and 6. The Kitchen Sink chart (`testkit/pecking-order-kitchen-sink.json` in the source zip) covers most of it on one page.
 
@@ -61,6 +61,34 @@ The full pass: every section below, newest first, on Joomla 5 and 6. The Kitchen
 - [ ] Stack rows wider than = 3 with a boss of 5+ reports: they stack two per row down the trunk; set 0: one wide row again
 - [ ] Mobile layout = Keep the chart: on a phone, drag moves and pinch zooms; = Indented list: switches at the chosen breakpoint
 - [ ] Keyboard: Tab into the chart, then arrows move (↑ boss, ↓ first report, ← → neighbors, Home top); folded branches open; the chart pans to keep focus in view; Enter opens details
+
+## 1.1.0
+**Details panel**
+- [ ] Click a unit heading (The Reef, Engineering…): the department's details open, with description, Other information (bold, list and link kept; any script or image in the file removed), its outside link (new tab), Led by, Deputies, Teams and Direct reports
+- [ ] Details panel tab → Reports to = Hidden: nobody's panel has *Reports to*; the chart's lines are unchanged
+- [ ] Email = Registered: a guest sees no Email line, and the page source has no email addresses
+- [ ] Department = Hidden: no Department line, and the Department filter is gone
+- [ ] Phone 1–3 show with their labels; a row's own label beats the module's default
+- [ ] A person's outside link opens in a new tab and says so to a screen reader
+- [ ] A file with the old `start_date` still gets New / Starting soon tags; `company_start_date` shows as Joined
+- [ ] Help line: Above / Below / Hide
+
+**Lines**
+- [ ] The line across a row of reports has no hairline gaps at any zoom
+- [ ] A staff card beside a leader: the line runs straight, and a single staff card lines up with the leader's middle when it can (the Reef: Remy Remora, Clownfish Carl)
+
+**Easter eggs** (Sparkle mode)
+- [ ] ↑↑↓↓←→←→ B A and ↑↑↓↓←→←→ Enter both start the Konami school
+- [ ] Typing `fishie` on the page, and in the search box, sets off a surprise; the search box then doesn't show the octopus
+- [ ] Clicking the rooster: hop; third click crows; seventh lies it down
+- [ ] Leave the chart alone for 40 s: a fish swims past (a shark every third time)
+- [ ] Search `zzz`: the octopus inks it
+- [ ] Double-click empty water: bubbles
+- [ ] Shark Week starts = today's MM-DD: toast, fins on some cards, sharks cruise past, Konami is all sharks
+- [ ] Work anniversaries on, someone's company_start_date = today some years ago: "N years today" tag and line
+- [ ] Month looks: this month's look drifts over the water; June = Pride shows the rainbow bar; Off shows nothing
+- [ ] Each switch off: that egg does nothing. Sad mode, reduced motion and exports: no eggs at all
+- [ ] Studio: the new fields, the Easter eggs and month looks on the Look tab, and the settings summary
 
 ## 1.0.3
 - [ ] Module tab → Direct reports count in details = No: Big Fish's details have no *Direct reports* line; everything else is still there. Yes (and modules saved before 1.0.3) shows it

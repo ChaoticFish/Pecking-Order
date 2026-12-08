@@ -32,7 +32,10 @@ FIELDS (leave out any field you have no value for)
 - description: a short line of text shown in the box. Put a unit's description on its leader.
 - also_reports_to: an array of ids, for dotted-line or "also reports to" managers shown on the chart.
 - department, office, location, email, phone: only if the chart shows them for that box.
-- start_date: YYYY-MM-DD, only if the chart shows a start date.
+- phone2, phone3: a second and third number, only if shown. phone_label, phone2_label, phone3_label: the label printed next to each number ("Mobile", "Home", "Green line"), only if shown.
+- position_start_date: YYYY-MM-DD, only if the chart shows when someone started in the role. company_start_date: YYYY-MM-DD, only if it shows when they joined the organization.
+- profile_url: only if the chart prints a web address for that person. unit_url: on a unit's leader, only if it prints one for the unit.
+- unit_info: on a unit's leader, only if the chart prints extra notes about the unit (hours, room, mission). Plain text, or simple HTML (<p>, <strong>, <ul>/<li>).
 - link: only for a vacant box that shows a job posting address.
 
 RULES
